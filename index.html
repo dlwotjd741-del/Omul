@@ -82,6 +82,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(prefers-reduced-motion:reduce){.steam{animation:none!important}}
 .steam{animation:rise 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}.s2{animation-delay:-1.1s}.s3{animation-delay:-2.2s}
 @keyframes rise{0%{opacity:0;transform:translateY(8px) scaleY(.8)}40%{opacity:.85}100%{opacity:0;transform:translateY(-16px) scaleY(1.1)}}
+.tag.fe{background:#fde7e4;color:#b4432f}.nut{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.nut>div{border:1px solid var(--line);border-radius:12px;padding:6px 8px;display:flex;flex-direction:column;align-items:center}.nut b{font-size:1.05rem}.nut small{font-size:.72rem;opacity:.75}.nut .hi{border-color:#e08a76;background:#fff3f0}
 </style>
 </head>
 <body>
@@ -179,6 +180,10 @@ const FOOD=[
  ["laver","무염 김","etc",9,"구워 잘게 부숴요","조미김은 짜서 피해요",0],
  ["honey","꿀","etc",12,"돌 이후에만","돌 전에는 영아 보툴리누스증 위험으로 절대 금지",0]
 ];
+/* 100g당 [열량kcal,단백질g,칼슘mg,철mg,아연mg,비타민Cmg] 출처: 농촌진흥청 국립식량과학원 국가표준식품성분표 DB 10.4 (공공누리 제1유형) */
+const NUT={rice:[366,6.38,7,0.25,1.78,0],chap:[364,6.69,8,0.31,1.83,0],oat:[388,11.14,61,4.31,3.08,0],barley:[349,8.75,33,1.84,2.16,0],wheat:[126,3.55,7,0.28,0.16,0.08],potato:[70,1.93,6,0.4,0.38,4.47],sweetp:[147,1.09,18,0.48,0.21,10.81],corn:[118,4.01,3,0.75,0.92,6.53],zucchini:[22,1.07,15,0.23,0.12,3.11],broc:[28,3.56,39,0.87,0.64,55.54],pumpkin:[57,1.19,12,0.36,0.59,12.13],cabbage:[29,1.36,45,0.22,0.11,28.79],bokchoy:[10,1.41,87,0.38,0.44,18.51],cauli:[27,2.17,14,0.33,0.65,33.44],carrot:[33,0.78,27,0.19,0.11,2.16],napa:[15,1.25,52,0.36,0.26,15.13],radish:[21,0.77,22,0.16,0.34,11.89],onion:[29,0.96,16,0.2,0.15,4.93],eggplant:[19,1.13,16,0.26,0.55,0],tomato:[19,0.77,10,0.19,0.15,17.22],paprika:[23,0.86,6,0.34,0.28,109.43],spinach:[29,3.35,66,2.49,1.24,51.12],mush:[22,2.74,4,0.38,0.58,0],apple:[52,0.26,3,0.11,0.04,2.03],pear:[45,0.29,2,0.06,0.05,2.65],banana:[77,1.11,6,0.25,0.17,6.6],avocado:[160,2,12,0.55,0.64,10],plum:[26,0.5,3,0.2,null,5],blue:[43,0.5,9,0.23,0.08,6.9],peach:[49,0.59,4,0.11,0.09,2.1],straw:[33,0.75,12,0.23,0.12,62.95],kiwi:[61,0.91,27,0.4,0.1,81.4],tanger:[39,0.53,13,0.12,0.17,30.69],beef:[162,23,5,2.58,4.57,0.28],chicken:[106,22.97,4,0.28,0.61,0],cod:[86,19.5,35,0.4,null,1],tofu:[97,9.62,64,1.54,1.17,0],salmon:[106,20.6,24,1.1,null,1],pork:[123,22.21,3,0.78,1.93,0.26],shrimp:[98,21.17,49,0.89,2.26,0],yolk:[326,15.66,149,5.92,3.9,0],egg:[140,12.86,46,1.9,1.23,0],yogurt:[86,4.53,136,0.03,0.5,2.56],milk:[67,3.09,118,0.03,0.35,0.79],peanut:[567,28.5,67,2.01,3.66,0],sesame:[557,25.96,854,6.39,5.11,0],laver:[174,43.3,257,18.3,null,106],honey:[313,0.28,9,0.14,0.06,0.03]};
+const FEHI=k=>NUT[k]&&NUT[k][3]>=1.5&&k!=="honey"&&k!=="laver"&&k!=="sesame"&&k!=="peanut";
+const NSRC='출처: 농촌진흥청 국가표준식품성분표 10.4';
 const FM=Object.fromEntries(FOOD.map(f=>[f[0],{k:f[0],n:f[1],g:f[2],m:f[3],prep:f[4],warn:f[5],al:f[6]}]));
 // [이름, 단계(0~3), 재료키들, 분량, 만드는 법]
 const REC=[
@@ -242,17 +247,18 @@ function home(){const a=ageM(),i=stageIdx(a&&a.m),st=STAGES[i];
 ${test.length?`<p class="note">테스트 중: ${test.map(f=>esc(f[1])).join(", ")} — 같은 재료를 2~3일 먹여 보고 괜찮으면 통과로 바뀌어요.</p>`:""}
 ${next.length?`<h3>다음에 시도해 볼 재료</h3><div class="row">${next.map(f=>`<button class="chip" data-ing="${f[0]}">${esc(f[1])}</button>`).join("")}</div>`:""}</section>
 <section class="card safe"><h2>꼭 지켜요</h2><ul class="tips"><li><b>꿀은 돌 전에 절대 안 돼요</b> (영아 보툴리누스증 위험)</li><li>소금·설탕·간장으로 간하지 않아요</li><li>생우유는 돌 이후 음료로, 그 전엔 요리에 소량만</li><li>통견과·통포도·방울토마토 통째·떡은 목에 걸릴 수 있어요</li><li>달걀·밀·생선 같은 알레르기 주의 재료도 일부러 늦추지 말고, 완전히 익혀 한 가지씩 소량부터 (습진이 심한 아기는 먼저 진료)</li><li>입술이 붓거나, 숨쉬기 힘들어하거나, 온몸에 두드러기가 나면 바로 병원에 가요</li></ul></section>
+${a&&a.m>=6?`<section class="card"><h2>철분 챙기기</h2><p class="note" style="margin-top:0">6개월쯤부터는 엄마에게 받은 철분이 줄어들어 이유식으로 채워 줘야 해요. 고기는 매일 조금씩 넣는 걸 권해요.</p><div class="row">${FOOD.filter(f=>FEHI(f[0])&&f[3]<=Math.max(a.m,6)).sort((x,y)=>NUT[y[0]][3]-NUT[x[0]][3]).map(f=>`<button class="chip" data-ing="${f[0]}">${esc(f[1])} <small>${NUT[f[0]][3]}mg</small></button>`).join("")}</div><p class="note">100g당 철 함량 · ${NSRC}</p></section>`:""}
 <p class="note">일반적인 육아 정보예요. 시작 시기와 양은 아기마다 달라서, 영유아 검진 때 소아청소년과 선생님과 상의해 주세요.</p>`}
 
 let FQ="",FG="all",FS="all";
 function food(){const a=ageM(),m=a?a.m:99;
-  const L=FOOD.filter(f=>(FG==="all"||f[2]===FG)&&(!FQ||f[1].includes(FQ))&&(FS==="all"||(FS==="now"&&f[3]<=Math.max(m,6))||(FS==="al"&&f[6])||(FS===status(f[0])&&FS!=="")));
+  const L=FOOD.filter(f=>(FG==="all"||f[2]===FG)&&(!FQ||f[1].includes(FQ))&&(FS==="all"||(FS==="now"&&f[3]<=Math.max(m,6))||(FS==="al"&&f[6])||(FS==="fe"&&FEHI(f[0]))||(FS===status(f[0])&&FS!=="")));
   return `<div class="bar"><input class="srch" id="fq" placeholder="재료 검색 (예: 소고기)" value="${esc(FQ)}" aria-label="재료 검색"></div>
 <div class="row">${[["all","전체"],...Object.entries(G)].map(([k,v])=>`<button class="chip" data-fg="${k}" aria-pressed="${FG===k}">${v}</button>`).join("")}</div>
-<div class="row">${[["all","모두"],["now","지금 먹일 수 있는"],["ok","통과"],["test","테스트 중"],["bad","반응 있음"],["al","알레르기 주의"]].map(([k,v])=>`<button class="chip" data-fs="${k}" aria-pressed="${FS===k}">${v}</button>`).join("")}</div>
+<div class="row">${[["all","모두"],["now","지금 먹일 수 있는"],["ok","통과"],["test","테스트 중"],["bad","반응 있음"],["al","알레르기 주의"],["fe","철분 많은"]].map(([k,v])=>`<button class="chip" data-fs="${k}" aria-pressed="${FS===k}">${v}</button>`).join("")}</div>
 <div class="legend"><span><i style="background:var(--leaf)"></i>통과</span><span><i style="background:var(--but)"></i>테스트 중</span><span><i style="background:var(--bad)"></i>반응 있음</span><span><i style="background:var(--line)"></i>아직</span></div>
-${L.length?`<div class="grid">${L.map(f=>{const s=status(f[0]),late=a&&f[3]>Math.max(m,6);return `<button class="ing ${s}${late?" late":""}" data-ing="${f[0]}"><span class="dot"></span><b>${esc(f[1])}</b><small>${f[3]}개월부터 · ${stTxt[s]}</small><div>${f[6]?`<span class="tag al">알레르기 주의</span>`:""}${f[0]==="honey"?`<span class="tag no">돌 전 금지</span>`:""}</div></button>`}).join("")}</div>`:`<div class="empty">조건에 맞는 재료가 없어요</div>`}
-<p class="note">시작 월령은 흔히 쓰는 기준이에요. 아기 상태에 맞춰 조절해 주세요.</p>`}
+${L.length?`<div class="grid">${L.map(f=>{const s=status(f[0]),late=a&&f[3]>Math.max(m,6);return `<button class="ing ${s}${late?" late":""}" data-ing="${f[0]}"><span class="dot"></span><b>${esc(f[1])}</b><small>${f[3]}개월부터 · ${stTxt[s]}</small><div>${f[6]?`<span class="tag al">알레르기 주의</span>`:""}${FEHI(f[0])?`<span class="tag fe">철분</span>`:""}${f[0]==="honey"?`<span class="tag no">돌 전 금지</span>`:""}</div></button>`}).join("")}</div>`:`<div class="empty">조건에 맞는 재료가 없어요</div>`}
+<p class="note">시작 월령은 흔히 쓰는 기준이에요. 아기 상태에 맞춰 조절해 주세요.<br>영양 정보 ${NSRC}</p>`}
 
 let RS="cur",RONLY=false;
 function recipe(){const a=ageM(),cur=stageIdx(a&&a.m);
@@ -277,9 +283,11 @@ function route(){const h=(location.hash||"#home").slice(1),v=V[h]?h:"home";docum
 function open(html){$("sheet").innerHTML=html;$("dlg").hidden=false;const f=$("sheet").querySelector("input,button");if(f)f.focus()}
 function close(){$("dlg").hidden=true}
 function babyForm(){open(`<h2>아기 정보</h2><label class="field">이름(태명도 좋아요)<input id="bn" value="${esc(S.baby.name)}" maxlength="12" placeholder="예: 콩이"></label><label class="field">생년월일<input id="bb" type="date" value="${esc(S.baby.birth)}" max="${today()}"></label><div class="row" style="margin-top:16px"><button class="btn" data-act="bsave">저장</button><button class="btn ghost" data-act="close">닫기</button></div>`)}
+function nutHtml(k){const v=NUT[k];if(!v)return "";const L=[["열량",0,"kcal"],["단백질",1,"g"],["철",3,"mg"],["칼슘",2,"mg"],["아연",4,"mg"],["비타민C",5,"mg"]];
+  return `<h3 class="jua" style="margin-top:14px">영양 <span class="note" style="margin:0">생것 100g 기준</span></h3><div class="nut">${L.map(([n,i,u])=>`<div${i===3&&FEHI(k)?' class="hi"':""}><small>${n}</small><b>${v[i]==null?"-":v[i]}</b><small>${u}</small></div>`).join("")}</div>${["laver","sesame","peanut"].includes(k)?`<p class="note">한 번에 아주 조금만 쓰는 재료라 실제 섭취량은 훨씬 적어요.</p>`:""}<p class="note" style="margin-top:4px">${NSRC}</p>`}
 function ingSheet(k){const f=FM[k],L=S.log[k]||[],s=status(k);let pick="ok";
   open(`<h2>${esc(f.n)}</h2><div class="row"><span class="tag">${G[f.g]}</span><span class="tag">${f.m}개월부터</span>${f.al?`<span class="tag al">알레르기 주의</span>`:""}<span class="tag">${stTxt[s]}</span></div>
-<h3 class="jua" style="margin-top:14px">손질</h3><p style="margin:2px 0">${esc(f.prep)}</p>${f.warn?`<h3 class="jua" style="margin-top:10px">주의</h3><p style="margin:2px 0">${esc(f.warn)}</p>`:""}
+<h3 class="jua" style="margin-top:14px">손질</h3><p style="margin:2px 0">${esc(f.prep)}</p>${f.warn?`<h3 class="jua" style="margin-top:10px">주의</h3><p style="margin:2px 0">${esc(f.warn)}</p>`:""}${nutHtml(k)}
 ${k==="honey"?`<p class="note" style="color:var(--bad)">돌 전 아기에게는 기록하지 말고 먹이지 마세요.</p>`:`<h3 class="jua" style="margin-top:16px">오늘 먹여 봤어요</h3><div class="rx">${Object.entries(RX).map(([r,v])=>`<button data-rx="${r}" aria-pressed="${r==="ok"}">${v[0]}</button>`).join("")}</div>
 <label class="field">메모 (선택)<input id="rn" maxlength="60" placeholder="예: 입 주변 살짝 빨개짐, 30분 뒤 사라짐"></label>
 <div class="row" style="margin-top:14px"><button class="btn" data-act="logadd" data-k="${k}">기록하기</button><button class="btn ghost" data-act="close">닫기</button></div>`}
