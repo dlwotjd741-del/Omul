@@ -83,6 +83,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .steam{animation:rise 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}.s2{animation-delay:-1.1s}.s3{animation-delay:-2.2s}
 @keyframes rise{0%{opacity:0;transform:translateY(8px) scaleY(.8)}40%{opacity:.85}100%{opacity:0;transform:translateY(-16px) scaleY(1.1)}}
 .tag.fe{background:#fde7e4;color:#b4432f}.nut{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.nut>div{border:1px solid var(--line);border-radius:12px;padding:6px 8px;display:flex;flex-direction:column;align-items:center}.nut b{font-size:1.05rem}.nut small{font-size:.72rem;opacity:.75}.nut .hi{border-color:#e08a76;background:#fff3f0}
+.tlist{list-style:none;padding:0;margin:10px 0 0}.tp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:10px}.tph{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tp .tx{margin:6px 0;white-space:normal;word-break:break-word}.tim{display:flex;gap:6px;overflow-x:auto;margin:6px 0}.tim img{height:120px;border-radius:10px;cursor:pointer;flex:0 0 auto}.trx,.tact{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.trx button,.tact button{min-height:34px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:4px 10px;font-size:13.5px;cursor:pointer}.tact button{border:0;background:none;color:var(--mute);padding:4px 6px}.treps{list-style:none;padding:8px 0 0 12px;margin:8px 0 0;border-left:3px solid var(--line)}.treps li{padding:6px 0;font-size:14.5px}.treps .tact{display:inline-flex;margin:0 0 0 6px}.trw{display:flex;gap:6px;margin-top:8px}.trw .srch{min-height:42px}.trw .btn{min-height:42px;padding:6px 14px}.pvw{position:relative;flex:0 0 auto}.pvw img{height:80px;border-radius:10px}.pvw button{position:absolute;top:2px;right:2px;width:24px;height:24px;border-radius:50%;border:0;background:#0008;color:#fff;cursor:pointer}.tabs a{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -111,7 +112,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     </svg>
   </div>
 </header>
-<nav class="tabs" aria-label="메뉴"><a href="#home">홈</a><a href="#food">재료</a><a href="#recipe">레시피</a><a href="#log">기록</a></nav>
+<nav class="tabs" aria-label="메뉴"><a href="#home">홈</a><a href="#food">재료</a><a href="#recipe">레시피</a><a href="#talk">수다방</a><a href="#log">기록</a></nav>
 <main class="wrap" id="main"></main>
 
 <div class="dlg" id="dlg" hidden><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
@@ -248,6 +249,7 @@ ${test.length?`<p class="note">테스트 중: ${test.map(f=>esc(f[1])).join(", "
 ${next.length?`<h3>다음에 시도해 볼 재료</h3><div class="row">${next.map(f=>`<button class="chip" data-ing="${f[0]}">${esc(f[1])}</button>`).join("")}</div>`:""}</section>
 <section class="card safe"><h2>꼭 지켜요</h2><ul class="tips"><li><b>꿀은 돌 전에 절대 안 돼요</b> (영아 보툴리누스증 위험)</li><li>소금·설탕·간장으로 간하지 않아요</li><li>생우유는 돌 이후 음료로, 그 전엔 요리에 소량만</li><li>통견과·통포도·방울토마토 통째·떡은 목에 걸릴 수 있어요</li><li>달걀·밀·생선 같은 알레르기 주의 재료도 일부러 늦추지 말고, 완전히 익혀 한 가지씩 소량부터 (습진이 심한 아기는 먼저 진료)</li><li>입술이 붓거나, 숨쉬기 힘들어하거나, 온몸에 두드러기가 나면 바로 병원에 가요</li></ul></section>
 ${a&&a.m>=6?`<section class="card"><h2>철분 챙기기</h2><p class="note" style="margin-top:0">6개월쯤부터는 엄마에게 받은 철분이 줄어들어 이유식으로 채워 줘야 해요. 고기는 매일 조금씩 넣는 걸 권해요.</p><div class="row">${FOOD.filter(f=>FEHI(f[0])&&f[3]<=Math.max(a.m,6)).sort((x,y)=>NUT[y[0]][3]-NUT[x[0]][3]).map(f=>`<button class="chip" data-ing="${f[0]}">${esc(f[1])} <small>${NUT[f[0]][3]}mg</small></button>`).join("")}</div><p class="note">100g당 철 함량 · ${NSRC}</p></section>`:""}
+${!(matchMedia("(display-mode: standalone)").matches||navigator.standalone)&&location.protocol==="https:"?`<section class="card"><h2>앱으로 설치하기</h2><p class="note" style="margin-top:0">홈 화면에 아이콘을 두면 앱처럼 바로 열려요.</p><button class="btn" data-act="install">📲 오물오물 설치</button></section>`:""}
 <p class="note">일반적인 육아 정보예요. 시작 시기와 양은 아기마다 달라서, 영유아 검진 때 소아청소년과 선생님과 상의해 주세요.</p>`}
 
 let FQ="",FG="all",FS="all";
@@ -277,7 +279,68 @@ function logv(){const all=[];Object.entries(S.log).forEach(([k,L])=>L.forEach((x
 <section class="card"><h2>먹인 기록</h2>${all.length?`<ul class="tl">${all.map(x=>`<li><span class="d">${x.d.slice(5).replace("-","/")}</span><span><b>${esc(FM[x.k]?FM[x.k].n:x.k)}</b><span class="r ${RX[x.r][1]}">${RX[x.r][0]}</span>${x.n?`<br><span class="note" style="margin:0">${esc(x.n)}</span>`:""}</span></li>`).join("")}</ul>`:`<div class="empty">아직 기록이 없어요.<br>재료 탭에서 재료를 누르고 “먹여 봤어요”를 눌러 주세요.</div>`}</section>
 <section class="card"><h2>기록 옮기기</h2><p class="note" style="margin-top:0">기록은 이 폰에만 저장돼요. 다른 폰으로 옮길 땐 아래 글자를 복사해 붙여 넣어요.</p><div class="row"><button class="btn ghost" data-act="copy">기록 복사</button><button class="btn ghost" data-act="paste">기록 붙여넣기</button></div></section>`}
 
-const V={home,food,recipe,log:logv};
+/* ===== 수다방 (커뮤니티) ===== */
+const SID="1oss8qA6nHJJc-9WCCeMJDgCg0qkHmgBdjdZpI-maoaQ",TDEL="(삭제된 글)",TCAT=["질문","후기","레시피","자유"];
+let TALL=[],TAT=0,TCF="all",TIMG=[],TLAST=0,TOPEN=new Set();
+const TD=(()=>{try{let d=localStorage.getItem("omdev"),k=localStorage.getItem("omkey");const r=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return [...a].map(x=>"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"[x%62]).join("")};if(!d||!k){d=r(24);k=r(32);localStorage.setItem("omdev",d);localStorage.setItem("omkey",k)}return{d,k}}catch(e){return{d:"",k:""}}})();
+const TADM=()=>{try{return localStorage.getItem("omadmin")||""}catch(e){return""}};
+let TURL=null;function turl(){if(!TURL)TURL=fetch(`https://docs.google.com/spreadsheets/d/${SID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent("뉴스")}&range=K1:K1`).then(r=>r.ok?r.text():"").then(t=>{const u=t.replace(/"/g,"").trim();return /^https:\/\/script\.google(usercontent)?\.com\//.test(u)?u:""}).catch(()=>"");return TURL}
+function csv(t){const R=[];let r=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===","){r.push(f);f=""}else if(c==="\n"){r.push(f);R.push(r);r=[];f=""}else if(c!=="\r")f+=c}if(f||r.length){r.push(f);R.push(r)}return R}
+function ago(t){const ms=Date.parse(String(t).replace(" ","T")+":00+09:00");if(!ms)return t;const m=Math.floor((Date.now()-ms)/6e4);if(m<1)return"방금";if(m<60)return m+"분 전";if(m<1440)return Math.floor(m/60)+"시간 전";if(m<10080)return Math.floor(m/1440)+"일 전";return String(t).slice(5,10).replace("-","/")}
+async function tFetch(){const res=await fetch(`https://docs.google.com/spreadsheets/d/${SID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent("오물게시판")}&range=A2:H3000&_=${Date.now()}`);if(!res.ok)throw 0;const tx=await res.text();if(/^\s*</.test(tx)){TALL=[];return TALL}
+  TALL=csv(tx).map((r,i)=>({id:i+2,t:r[0]||"",n:r[1]||"",x:r[2]||"",p:r[3]||"",f:(r[4]||"").split(",").map(s=>s.trim()).filter(s=>/^[\w-]{20,80}$/.test(s)).slice(0,3),o:(r[5]||"").trim(),rc:+(r[6]||0)||0,rx:(()=>{const a=String(r[7]||"").replace(/^'/,"").split("|").map(n=>+n||0);return{l:a[0]||0,b:a[1]||0,g:a[2]||0}})()})).filter(r=>r.x&&r.t);TAT=Date.now();return TALL}
+const TRX={l:"❤️ 공감",b:"🙌 도움돼요",g:"🤗 힘내요"};
+function tItem(g,reps){const mine=g.o&&g.o===TD.d,adm=!!TADM(),del=g.x===TDEL,hid=g.rc>=3&&!adm&&!mine;
+  if(hid)return `<li class="tp"><p class="note">신고가 많아 가려진 글이에요.</p></li>`;
+  const cat=TCAT.includes(g.p)?g.p:"";
+  return `<li class="tp" data-tid="${g.id}"><div class="tph"><b>${esc(g.n||"익명")}</b>${cat?`<span class="tag">${cat}</span>`:""}<span class="note" style="margin:0">${esc(ago(g.t))}</span>${adm&&g.rc?`<span class="tag al">신고 ${g.rc}</span>`:""}</div>
+${del?`<p class="note">삭제된 글이에요.</p>`:`<p class="tx">${esc(g.x==="📷"?"":g.x).replace(/\n/g,"<br>")}</p>${g.f.length?`<div class="tim">${g.f.map((f,i)=>`<img src="https://drive.google.com/thumbnail?id=${f}&sz=w600" alt="첨부 사진 ${i+1}" loading="lazy" data-tbig="${f}">`).join("")}</div>`:""}
+<div class="trx">${Object.entries(TRX).map(([k,v])=>`<button data-trx="${k}" data-r="${g.id}">${v} <b>${g.rx[k]||""}</b></button>`).join("")}</div>
+<div class="tact"><button data-trep="${g.id}">💬 답글 ${reps.length||""}</button>${mine||adm?`<button data-tedit="${g.id}">수정</button><button data-tdel="${g.id}">삭제</button>`:`<button data-trpt="${g.id}">신고</button>`}</div>`}
+${reps.length||TOPEN.has(g.id)?`<ul class="treps">${reps.map(r=>{const rm=r.o&&r.o===TD.d;return r.rc>=3&&!adm&&!rm?"":`<li data-tid="${r.id}"><b>${esc(r.n||"익명")}</b> <span class="note" style="margin:0">${esc(ago(r.t))}</span><br>${r.x===TDEL?`<span class="note">삭제된 답글이에요.</span>`:esc(r.x)}${r.x!==TDEL?`<span class="tact">${rm||adm?`<button data-tedit="${r.id}">수정</button><button data-tdel="${r.id}">삭제</button>`:`<button data-trpt="${r.id}">신고</button>`}</span>`:""}</li>`}).join("")}</ul>`:""}
+${TOPEN.has(g.id)&&!del?`<div class="trw"><input class="srch" id="trin${g.id}" maxlength="200" placeholder="따뜻한 답글을 남겨 주세요"><button class="btn" data-trsend="${g.id}">등록</button></div>`:""}</li>`}
+function tPaint(){const L=$("tl");if(!L)return;const reps={};TALL.forEach(g=>{const m=/^↪(\d+)$/.exec(g.p);if(m)(reps[m[1]]=reps[m[1]]||[]).push(g)});
+  const top=TALL.filter(g=>!/^↪/.test(g.p)&&(TCF==="all"||g.p===TCF)&&!(g.x===TDEL&&!(reps[g.id]||[]).length)).reverse();
+  L.innerHTML=top.length?top.map(g=>tItem(g,reps[g.id]||[])).join(""):`<li class="empty">아직 글이 없어요. 첫 글을 남겨 주세요!</li>`}
+async function tLoad(){const L=$("tl");if(!L)return;try{await tFetch();tPaint()}catch(e){L.innerHTML=`<li class="empty">글을 못 불러왔어요. 잠시 뒤 새로고침해 주세요.</li>`}}
+function talk(){setTimeout(()=>{TALL.length?tPaint():null;tLoad()},0);
+  const nick=(()=>{try{return localStorage.getItem("omnick")||""}catch(e){return""}})();
+  return `<section class="card"><h2>수다방 <span class="note">이유식 고민·꿀팁을 나눠요</span></h2>
+<div class="row"><select id="tcat" class="srch" style="flex:0 0 auto" aria-label="분류">${TCAT.map(c=>`<option>${c}</option>`).join("")}</select><input id="tnick" class="srch" style="flex:1 1 120px" maxlength="12" placeholder="닉네임" value="${esc(nick)}" aria-label="닉네임"></div>
+<textarea id="ttx" class="srch" style="width:100%;min-height:96px;margin-top:8px" maxlength="300" placeholder="예: 7개월 아기 소고기 양은 어느 정도로 하세요?"></textarea>
+<input id="thp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+<div id="tpv" class="tim"></div>
+<div class="row" style="margin-top:8px;align-items:center"><label class="btn ghost" style="display:inline-flex;align-items:center">📷 사진<input id="tpic" type="file" accept="image/*" multiple hidden></label><button class="btn" id="tsend" data-tsend="1">올리기</button><span id="tst" class="note" style="margin:0"></span></div>
+<p class="note">아기 얼굴·이름·주소 같은 개인정보는 올리지 말아 주세요. 아픈 증상은 소아청소년과와 상의해 주세요.</p></section>
+<div class="row" style="margin-top:12px;align-items:center">${[["all","전체"],...TCAT.map(c=>[c,c])].map(([k,v])=>`<button class="chip" data-tcf="${k}" aria-pressed="${TCF===k}">${v}</button>`).join("")}<button class="chip" data-tref="1" aria-label="새로고침" style="margin-left:auto">↻</button></div>
+<ul id="tl" class="tlist"><li class="empty">불러오는 중…</li></ul>`}
+function tShrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const s=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.82))};im.onerror=no;im.src=u})}
+async function tSend(q){const U=await turl();if(!U)throw 0;q.set("app","omul");q.set("d",TD.d);q.set("k",TD.k);const ak=TADM();if(ak)q.set("ak",ak);await fetch(U,{method:"POST",mode:"no-cors",body:q})}
+function tPaintPv(){const p=$("tpv");if(p)p.innerHTML=TIMG.map((d,i)=>`<span class="pvw"><img src="${d}" alt="선택한 사진 ${i+1}"><button data-tpx="${i}" aria-label="사진 빼기">×</button></span>`).join("")}
+document.addEventListener("change",async e=>{if(e.target.id!=="tpic")return;const fs=[...e.target.files].slice(0,3-TIMG.length);for(const f of fs){try{TIMG.push(await tShrink(f))}catch(x){}}e.target.value="";tPaintPv()});
+document.addEventListener("click",async e=>{const t=e.target.closest("[data-tsend],[data-tcf],[data-tref],[data-trx],[data-trep],[data-trsend],[data-tedit],[data-tdel],[data-trpt],[data-tpx],[data-tbig],[data-tadm]");if(!t)return;const D=t.dataset;
+  if(D.tcf){TCF=D.tcf;document.querySelectorAll("[data-tcf]").forEach(b=>b.setAttribute("aria-pressed",b===t));tPaint();return}
+  if(D.tref){t.disabled=true;await tLoad();t.disabled=false;return}
+  if(D.tpx){TIMG.splice(+D.tpx,1);tPaintPv();return}
+  if(D.tbig){open(`<img src="https://drive.google.com/thumbnail?id=${D.tbig}&sz=w1600" alt="사진" style="width:100%;border-radius:12px"><div class="row"><button class="btn ghost" data-act="close">닫기</button></div>`);return}
+  if(D.tsend){const st=$("tst"),tx=$("ttx").value.trim(),n=$("tnick").value.trim()||"익명";if($("thp").value)return;
+    if(!tx&&!TIMG.length){st.textContent="내용을 적어 주세요";return}if(Date.now()-TLAST<30000){st.textContent="30초 뒤에 다시 올릴 수 있어요";return}
+    t.disabled=true;st.textContent="올리는 중…";try{const q=new URLSearchParams({n,t:tx,p:$("tcat").value});TIMG.forEach((d,i)=>q.append(i?"i"+i:"i",d));await tSend(q);TLAST=Date.now();try{localStorage.setItem("omnick",n)}catch(x){}
+      const k=TIMG.length;$("ttx").value="";TIMG=[];tPaintPv();st.textContent="올렸어요!";setTimeout(tLoad,1500+k*1500)}catch(x){st.textContent="못 올렸어요. 잠시 뒤 다시 해 주세요"}t.disabled=false;return}
+  if(D.trx){t.disabled=true;const b=t.querySelector("b");b.textContent=(+b.textContent||0)+1;try{await tSend(new URLSearchParams({a:"react",r:D.r,w:D.trx}))}catch(x){}setTimeout(tLoad,1500);return}
+  if(D.trep){const id=+D.trep;TOPEN.has(id)?TOPEN.delete(id):TOPEN.add(id);tPaint();const i=$("trin"+id);if(i)i.focus();return}
+  if(D.trsend){const id=D.trsend,i=$("trin"+id),tx=i.value.trim();if(!tx)return;if(Date.now()-TLAST<10000){toast("10초 뒤에 다시 남길 수 있어요");return}
+    t.disabled=true;try{await tSend(new URLSearchParams({n:(()=>{try{return localStorage.getItem("omnick")||"익명"}catch(x){return"익명"}})(),t:tx,p:"↪"+id}));TLAST=Date.now();i.value="";toast("답글을 남겼어요");setTimeout(tLoad,1500)}catch(x){toast("못 남겼어요")}t.disabled=false;return}
+  if(D.tedit){const g=TALL.find(x=>x.id===+D.tedit);if(!g)return;open(`<h2>글 수정</h2><textarea id="tetx" class="srch" style="width:100%;min-height:120px" maxlength="300">${esc(g.x==="📷"?"":g.x)}</textarea><div class="row" style="margin-top:10px"><button class="btn" data-tadm="edit" data-r="${g.id}">저장</button><button class="btn ghost" data-act="close">취소</button></div>`);return}
+  if(D.tdel){open(`<h2>삭제할까요?</h2><p>삭제하면 되돌릴 수 없어요.</p><div class="row"><button class="btn" style="background:var(--bad)" data-tadm="del" data-r="${D.tdel}">삭제</button><button class="btn ghost" data-act="close">취소</button></div>`);return}
+  if(D.trpt){open(`<h2>신고하기</h2><p class="note">신고가 3번 쌓이면 글이 가려져요.</p><div class="row">${["광고·홍보","욕설·비방","개인정보","잘못된 정보","기타"].map(w=>`<button class="chip" data-tadm="report" data-r="${D.trpt}" data-w="${w}">${w}</button>`).join("")}</div><div class="row" style="margin-top:10px"><button class="btn ghost" data-act="close">취소</button></div>`);return}
+  if(D.tadm){const a=D.tadm,q=new URLSearchParams({a,r:D.r});if(a==="edit"){const v=$("tetx").value.trim();if(!v)return;q.set("t",v)}if(a==="report")q.set("w",D.w);
+    t.disabled=true;try{await tSend(q);close();toast(a==="report"?"신고했어요. 고마워요":a==="del"?"삭제했어요":"수정했어요");setTimeout(tLoad,1500)}catch(x){toast("실패했어요. 다시 해 주세요")}return}
+});
+if(/[?&]admin\b/.test(location.search)){setTimeout(()=>open(`<h2>관리자 모드</h2><label class="field">관리자 키<input id="akin" type="password" value="${esc(TADM())}"></label><div class="row" style="margin-top:10px"><button class="btn" id="aksave">저장</button><button class="btn ghost" data-act="close">닫기</button></div>`),400);
+  document.addEventListener("click",e=>{if(e.target.id==="aksave"){try{const v=$("akin").value.trim();v?localStorage.setItem("omadmin",v):localStorage.removeItem("omadmin")}catch(x){}close();toast("저장했어요");if(location.hash==="#talk")tLoad()}})}
+
+const V={home,food,recipe,talk,log:logv};
 function route(){const h=(location.hash||"#home").slice(1),v=V[h]?h:"home";document.querySelectorAll(".tabs a").forEach(a=>{if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   hero();$("main").innerHTML=V[v]();const q=$("fq");if(q){q.oninput=()=>{FQ=q.value.trim();const p=q.selectionStart;$("main").innerHTML=food();const n=$("fq");n.focus();n.setSelectionRange(p,p);n.oninput=q.oninput}}}
 function open(html){$("sheet").innerHTML=html;$("dlg").hidden=false;const f=$("sheet").querySelector("input,button");if(f)f.focus()}
@@ -303,6 +366,7 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-act],[data
   else if(a==="bsave"){S.baby={name:$("bn").value.trim(),birth:$("bb").value};save();close();route();toast("저장했어요")}
   else if(a==="logadd"){const k=t.dataset.k,r=$("sheet").dataset.pick||"ok";(S.log[k]=S.log[k]||[]).push({d:today(),r,n:$("rn").value.trim(),t:Date.now()});save();close();route();toast(r==="bad"?"기록했어요. 증상이 계속되면 병원에 가 보세요":"기록했어요")}
   else if(a==="logdel"){const k=t.dataset.k;S.log[k].splice(+t.dataset.i,1);if(!S.log[k].length)delete S.log[k];save();ingSheet(k);route()}
+  else if(a==="install"){doInstall()}
   else if(a==="copy"){const s=JSON.stringify(S);(navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(()=>toast("복사했어요. 다른 폰에서 붙여넣기 하세요"),()=>open(`<h2>기록 복사</h2><p class="note">아래 글자를 길게 눌러 전부 복사하세요.</p><textarea class="srch" style="width:100%;min-height:160px">${esc(s)}</textarea><div class="row"><button class="btn ghost" data-act="close">닫기</button></div>`))}
   else if(a==="paste")open(`<h2>기록 붙여넣기</h2><p class="note">다른 폰에서 복사한 글자를 붙여 넣으면 지금 기록을 바꿔요.</p><textarea id="pt" class="srch" style="width:100%;min-height:160px"></textarea><div class="row"><button class="btn" data-act="pdo">가져오기</button><button class="btn ghost" data-act="close">닫기</button></div>`);
   else if(a==="pdo"){try{const v=JSON.parse($("pt").value);if(!v||typeof v.log!=="object")throw 0;S={baby:v.baby||{name:"",birth:""},log:v.log};save();close();route();toast("가져왔어요")}catch(x){toast("글자가 올바르지 않아요")}}
@@ -310,10 +374,15 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-act],[data
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("dlg").hidden)close()});
 addEventListener("hashchange",route);route();
 if(location.protocol==="https:"&&"serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
-{let dp=null;const b=$("inst"),sa=matchMedia("(display-mode: standalone)").matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
- addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;if(!sa)b.hidden=false});
- if(ios&&!sa&&location.protocol==="https:")b.hidden=false;
- b.onclick=async()=>{if(dp){dp.prompt();await dp.userChoice;dp=null;b.hidden=true;return}open(`<h2>홈 화면에 추가하기</h2><ol class="tips"><li>사파리 아래 공유 버튼(□↑)을 눌러요</li><li>홈 화면에 추가를 눌러요</li><li>오른쪽 위 추가를 누르면 끝!</li></ol><div class="row"><button class="btn ghost" data-act="close">닫기</button></div>`)}}
+{let dp=null;const b=$("inst"),sa=matchMedia("(display-mode: standalone)").matches||navigator.standalone,ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua),inapp=/KAKAOTALK|NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua);
+ window.INSTOK=!sa;addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e});
+ if(!sa)b.hidden=false;
+ window.doInstall=async()=>{if(dp){dp.prompt();const r=await dp.userChoice;dp=null;if(r&&r.outcome==="accepted"){b.hidden=true;toast("설치했어요! 홈 화면에서 열어 주세요")}return}
+  const step=inapp?`<li>지금은 앱 안의 브라우저라 바로 설치가 안 돼요</li><li>오른쪽 위(또는 아래) <b>⋮ / 공유</b> 메뉴에서 <b>다른 브라우저로 열기</b>를 눌러요</li><li>${ios?"사파리":"크롬"}에서 열리면 다시 <b>앱 설치</b>를 눌러요</li>`:ios?`<li>사파리 아래 <b>공유 버튼(□↑)</b>을 눌러요</li><li><b>홈 화면에 추가</b>를 눌러요</li><li>오른쪽 위 <b>추가</b>를 누르면 끝!</li>`:`<li>크롬 오른쪽 위 <b>⋮</b> 메뉴를 눌러요</li><li><b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 눌러요</li><li><b>설치</b>를 누르면 홈 화면에 오물오물 아이콘이 생겨요</li>`;
+  open(`<h2>오물오물 앱 설치</h2><ol class="tips">${step}</ol><p class="note">설치해도 용량은 아주 작고, 기록은 그대로 이어져요.</p><div class="row"><button class="btn ghost" data-act="close">닫기</button></div>`)};
+ b.onclick=()=>doInstall();
+ addEventListener("appinstalled",()=>{b.hidden=true;window.INSTOK=false})}
+
 }
 </script>
 </body>
