@@ -84,6 +84,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @keyframes rise{0%{opacity:0;transform:translateY(8px) scaleY(.8)}40%{opacity:.85}100%{opacity:0;transform:translateY(-16px) scaleY(1.1)}}
 .tag.fe{background:#fde7e4;color:#b4432f}.nut{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.nut>div{border:1px solid var(--line);border-radius:12px;padding:6px 8px;display:flex;flex-direction:column;align-items:center}.nut b{font-size:1.05rem}.nut small{font-size:.72rem;opacity:.75}.nut .hi{border-color:#e08a76;background:#fff3f0}
 .tlist{list-style:none;padding:0;margin:10px 0 0}.tp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:10px}.tph{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tp .tx{margin:6px 0;white-space:normal;word-break:break-word}.tim{display:flex;gap:6px;overflow-x:auto;margin:6px 0}.tim img{height:120px;border-radius:10px;cursor:pointer;flex:0 0 auto}.trx,.tact{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.trx button,.tact button{min-height:34px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:4px 10px;font-size:13.5px;cursor:pointer}.tact button{border:0;background:none;color:var(--mute);padding:4px 6px}.treps{list-style:none;padding:8px 0 0 12px;margin:8px 0 0;border-left:3px solid var(--line)}.treps li{padding:6px 0;font-size:14.5px}.treps .tact{display:inline-flex;margin:0 0 0 6px}.trw{display:flex;gap:6px;margin-top:8px}.trw .srch{min-height:42px}.trw .btn{min-height:42px;padding:6px 14px}.pvw{position:relative;flex:0 0 auto}.pvw img{height:80px;border-radius:10px}.pvw button{position:absolute;top:2px;right:2px;width:24px;height:24px;border-radius:50%;border:0;background:#0008;color:#fff;cursor:pointer}.tabs a{white-space:nowrap}
+.tp.flash,.treps li.flash{outline:3px solid var(--but);outline-offset:2px}
+#tpush[aria-pressed="true"]{background:var(--pri);color:#fff;border-color:var(--pri)}
 </style>
 </head>
 <body>
@@ -301,11 +303,11 @@ ${reps.length||TOPEN.has(g.id)?`<ul class="treps">${reps.map(r=>{const rm=r.o&&r
 ${TOPEN.has(g.id)&&!del?`<div class="trw"><input class="srch" id="trin${g.id}" maxlength="200" placeholder="따뜻한 답글을 남겨 주세요"><button class="btn" data-trsend="${g.id}">등록</button></div>`:""}</li>`}
 function tPaint(){const L=$("tl");if(!L)return;const reps={};TALL.forEach(g=>{const m=/^↪(\d+)$/.exec(g.p);if(m)(reps[m[1]]=reps[m[1]]||[]).push(g)});
   const top=TALL.filter(g=>!/^↪/.test(g.p)&&(TCF==="all"||g.p===TCF)&&!(g.x===TDEL&&!(reps[g.id]||[]).length)).reverse();
-  L.innerHTML=top.length?top.map(g=>tItem(g,reps[g.id]||[])).join(""):`<li class="empty">아직 글이 없어요. 첫 글을 남겨 주세요!</li>`}
+  L.innerHTML=top.length?top.map(g=>tItem(g,reps[g.id]||[])).join(""):`<li class="empty">아직 글이 없어요. 첫 글을 남겨 주세요!</li>`;tFocus()}
 async function tLoad(){const L=$("tl");if(!L)return;try{await tFetch();tPaint()}catch(e){L.innerHTML=`<li class="empty">글을 못 불러왔어요. 잠시 뒤 새로고침해 주세요.</li>`}}
 function talk(){setTimeout(()=>{TALL.length?tPaint():null;tLoad()},0);
   const nick=(()=>{try{return localStorage.getItem("omnick")||""}catch(e){return""}})();
-  return `<section class="card"><h2>수다방 <span class="note">이유식 고민·꿀팁을 나눠요</span></h2>
+  return `<section class="card"><h2 style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">수다방 <span class="note" style="margin:0">이유식 고민·꿀팁을 나눠요</span><button class="chip" id="tpush" aria-pressed="${PON}" style="margin-left:auto;min-height:34px">${PON?"🔔 알림 켜짐":"🔔 알림 받기"}</button></h2>
 <div class="row"><select id="tcat" class="srch" style="flex:0 0 auto" aria-label="분류">${TCAT.map(c=>`<option>${c}</option>`).join("")}</select><input id="tnick" class="srch" style="flex:1 1 120px" maxlength="12" placeholder="닉네임" value="${esc(nick)}" aria-label="닉네임"></div>
 <textarea id="ttx" class="srch" style="width:100%;min-height:96px;margin-top:8px" maxlength="300" placeholder="예: 7개월 아기 소고기 양은 어느 정도로 하세요?"></textarea>
 <input id="thp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
@@ -339,6 +341,32 @@ document.addEventListener("click",async e=>{const t=e.target.closest("[data-tsen
 });
 if(/[?&]admin\b/.test(location.search)){setTimeout(()=>open(`<h2>관리자 모드</h2><label class="field">관리자 키<input id="akin" type="password" value="${esc(TADM())}"></label><div class="row" style="margin-top:10px"><button class="btn" id="aksave">저장</button><button class="btn ghost" data-act="close">닫기</button></div>`),400);
   document.addEventListener("click",e=>{if(e.target.id==="aksave"){try{const v=$("akin").value.trim();v?localStorage.setItem("omadmin",v):localStorage.removeItem("omadmin")}catch(x){}close();toast("저장했어요");if(location.hash==="#talk")tLoad()}})}
+
+/* ===== 수다방 알림 ===== */
+const VAPID_PUB="BKHZFTF5zh4RILIGzeFVUXUGxVLrdCm5esZZXnDzrXXBRkdDiBefCuxva7WraiYz0hU-JH5r0sQnQRAzgS1WscM";
+const pushSup=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window&&location.protocol==="https:";
+let PON=(()=>{try{return localStorage.getItem("ompush")==="1"}catch(e){return false}})(),PNEW=(()=>{try{return localStorage.getItem("ompnew")!=="0"}catch(e){return true}})();
+function u8(b){const p="=".repeat((4-b.length%4)%4),s=atob((b+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...s].map(c=>c.charCodeAt(0)))}
+async function pSend(sub){const U=await turl();if(!U)throw 0;const q=new URLSearchParams({app:"omul",a:"sub",d:TD.d,k:TD.k,e:sub.endpoint,f:JSON.stringify(PNEW?["new"]:[])});const ak=TADM();if(ak)q.set("ak",ak);await fetch(U,{method:"POST",mode:"no-cors",body:q});
+  try{const c=await caches.open("omul-meta");const old=await c.match("/meta").then(r=>r?r.json():{}).catch(()=>({}));await c.put("/meta",new Response(JSON.stringify({...old,d:TD.d,u:U})))}catch(e){}}
+async function pOn(){if(!pushSup())throw new Error("sup");const pm=await Notification.requestPermission();if(pm!=="granted")throw new Error("perm");
+  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID_PUB)});
+  await pSend(sub);PON=true;try{localStorage.setItem("ompush","1")}catch(e){}}
+async function pOff(){try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}
+  try{const U=await turl();if(U)await fetch(U,{method:"POST",mode:"no-cors",body:new URLSearchParams({app:"omul",a:"unsub",d:TD.d,k:TD.k})})}catch(e){}PON=false;try{localStorage.removeItem("ompush")}catch(e){}}
+function pBtn(){const b=$("tpush");if(b){b.textContent=PON?"🔔 알림 켜짐":"🔔 알림 받기";b.setAttribute("aria-pressed",PON)}}
+function pSheet(){const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),sa=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+  if(!pushSup()||(ios&&!sa)){open(`<h2>🔔 수다방 알림</h2>${ios&&!sa?`<p>아이폰은 <b>홈 화면에 설치한 앱</b>에서만 알림을 받을 수 있어요.</p><button class="btn" data-act="install">📲 설치 방법 보기</button>`:`<p>이 브라우저는 알림을 지원하지 않아요. 크롬이나 사파리(설치한 앱)에서 열어 주세요.</p>`}<div class="row" style="margin-top:10px"><button class="btn ghost" data-act="close">닫기</button></div>`);return}
+  open(`<h2>🔔 수다방 알림</h2><ul class="tips"><li>내 글에 <b>답글</b>이 달리면 알려 드려요</li><li><label><input type="checkbox" id="pnew" ${PNEW?"checked":""}> 수다방에 <b>새 글</b>이 올라오면 알려 주세요</label></li></ul>
+<div class="row" style="margin-top:12px"><button class="btn" id="pgo">${PON?"설정 저장":"알림 켜기"}</button>${PON?`<button class="btn ghost" id="poff">알림 끄기</button>`:""}<button class="btn ghost" data-act="close">닫기</button></div><p class="note" id="pst"></p>`)}
+document.addEventListener("click",async e=>{const id=e.target.id;
+  if(e.target.closest("#tpush")){pSheet();return}
+  if(id==="pgo"){const st=$("pst");PNEW=$("pnew").checked;try{localStorage.setItem("ompnew",PNEW?"1":"0")}catch(x){}e.target.disabled=true;st.textContent="설정하는 중…";
+    try{await pOn();close();toast("알림을 켰어요");pBtn()}catch(x){st.textContent=x&&x.message==="perm"?"알림 권한이 꺼져 있어요. 휴대폰 설정에서 이 앱(또는 크롬)의 알림을 허용해 주세요.":"알림을 못 켰어요. 잠시 뒤 다시 해 주세요.";e.target.disabled=false}return}
+  if(id==="poff"){await pOff();close();toast("알림을 껐어요");pBtn();return}});
+if(PON&&pushSup()){navigator.serviceWorker.ready.then(r=>r.pushManager.getSubscription()).then(s=>{if(s)pSend(s).catch(()=>{});else{PON=false;try{localStorage.removeItem("ompush")}catch(x){}}}).catch(()=>{})}
+let TFOCUS=+(new URLSearchParams(location.search).get("t")||0);
+function tFocus(){if(!TFOCUS)return;const el=document.querySelector(`#tl [data-tid="${TFOCUS}"]`);if(!el)return;TFOCUS=0;setTimeout(()=>{el.scrollIntoView({block:"center",behavior:"smooth"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),2400)},150)}
 
 const V={home,food,recipe,talk,log:logv};
 function route(){const h=(location.hash||"#home").slice(1),v=V[h]?h:"home";document.querySelectorAll(".tabs a").forEach(a=>{if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
