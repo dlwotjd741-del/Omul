@@ -87,6 +87,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .tp.flash,.treps li.flash{outline:3px solid var(--but);outline-offset:2px}
 #tpush[aria-pressed="true"]{background:var(--pri);color:#fff;border-color:var(--pri)}
 .brand{flex-wrap:wrap;row-gap:4px}.brand>*{white-space:nowrap;flex-shrink:0}
+.tabs{overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.pl{display:flex;flex-direction:column;gap:6px;margin-top:8px}.pld{display:grid;grid-template-columns:46px repeat(3,1fr);gap:5px;align-items:stretch}.pld>b{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px}.pld>b small{font-size:11px;color:var(--mute)}.pld.now>b{color:var(--pri2)}
+.pls{min-height:50px;border:1px dashed var(--line);background:var(--bg);color:var(--mute);border-radius:12px;padding:4px;font-size:12.5px;line-height:1.3;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;word-break:keep-all}.pls small{font-size:10px;opacity:.7}.pls.on{border-style:solid;border-color:var(--pri);color:var(--ink);background:var(--card)}
+.shop,.cube,.tst{list-style:none;padding:0;margin:6px 0 0}.shop li,.cube li,.tst li{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}.shop li label{flex:1}.cube .cn{margin-left:auto;font-weight:700}.cube .cb{display:flex;gap:4px}.cube .cb button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer}.cube li.low b::after{content:" · 부족";color:var(--bad);font-size:12px}
+.tst li span:first-of-type{flex:1}.dots{display:flex;gap:3px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--leaf)}
+.bars,.gc{width:100%;height:auto;margin-top:10px;color:var(--mute)}.fcode{font-family:monospace;font-size:1.1em;letter-spacing:1px}.chip.bad{border-color:var(--bad)}
+.tag.mo{background:#eaf5ee;color:#3d7a52}.trk{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}.trk button{position:relative;flex:0 0 120px;border:0;padding:0;background:none;cursor:pointer;text-align:left;color:var(--ink)}.trk img{width:120px;height:120px;object-fit:cover;border-radius:12px;display:block}.trk em{position:absolute;top:4px;left:6px;font-style:normal;font-size:18px}.trk span{font-size:12px;display:block;margin-top:2px}
 </style>
 </head>
 <body>
@@ -115,7 +122,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     </svg>
   </div>
 </header>
-<nav class="tabs" aria-label="메뉴"><a href="#home">홈</a><a href="#food">재료</a><a href="#recipe">레시피</a><a href="#talk">수다방</a><a href="#log">기록</a></nav>
+<nav class="tabs" aria-label="메뉴"><a href="#home">홈</a><a href="#food">재료</a><a href="#recipe">레시피</a><a href="#plan">식단</a><a href="#talk">수다방</a><a href="#log">기록</a></nav>
 <main class="wrap" id="main"></main>
 
 <div class="dlg" id="dlg" hidden><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
@@ -227,7 +234,7 @@ const REC=[
 const RX={ok:["괜찮아요","ok"],warn:["조금 이상해요","warn"],bad:["반응 있어요","bad"]};
 let S={baby:{name:"",birth:""},log:{}};
 try{const v=JSON.parse(localStorage.getItem("omul")||"null");if(v&&v.log)S=v}catch(e){}
-const save=()=>{try{localStorage.setItem("omul",JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem("omul",JSON.stringify(S))}catch(e){}if(window.famQueue)famQueue()};
 const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),1800)};
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 function ageM(){if(!S.baby.birth)return null;const b=new Date(S.baby.birth+"T00:00:00"),n=new Date();let m=(n.getFullYear()-b.getFullYear())*12+n.getMonth()-b.getMonth();if(n.getDate()<b.getDate())m--;const ref=new Date(b);ref.setMonth(b.getMonth()+m);const d=Math.floor((n-ref)/864e5);return{m:Math.max(0,m),d:Math.max(0,d),days:Math.floor((n-b)/864e5)}}
@@ -247,7 +254,7 @@ function home(){const a=ageM(),i=stageIdx(a&&a.m),st=STAGES[i];
 <section class="card"><h2>${st.k} 이유식 <span class="note">${st.from}~${st.to}개월 무렵</span></h2>
 <div class="kv"><div><b>${st.meal}</b><span>먹이는 횟수</span></div><div><b>${st.amt}</b><span>한 번에 먹는 양</span></div></div>
 <h3>농도</h3><p style="margin:0">${st.tex}</p><h3>이 시기 포인트</h3><ul class="tips">${st.tip.map(t=>`<li>${t}</li>`).join("")}</ul></section>
-<section class="card"><h2>재료 진행 상황</h2><div class="kv"><div><b>${okN}가지</b><span>통과한 재료</span></div><div><b>${test.length}가지</b><span>지금 테스트 중</span></div></div>
+${cubeLow()}${testPlan()}<section class="card"><h2>재료 진행 상황</h2><div class="kv"><div><b>${okN}가지</b><span>통과한 재료</span></div><div><b>${test.length}가지</b><span>지금 테스트 중</span></div></div>
 ${test.length?`<p class="note">테스트 중: ${test.map(f=>esc(f[1])).join(", ")} — 같은 재료를 2~3일 먹여 보고 괜찮으면 통과로 바뀌어요.</p>`:""}
 ${next.length?`<h3>다음에 시도해 볼 재료</h3><div class="row">${next.map(f=>`<button class="chip" data-ing="${f[0]}">${esc(f[1])}</button>`).join("")}</div>`:""}</section>
 <section class="card safe"><h2>꼭 지켜요</h2><ul class="tips"><li><b>꿀은 돌 전에 절대 안 돼요</b> (영아 보툴리누스증 위험)</li><li>소금·설탕·간장으로 간하지 않아요</li><li>생우유는 돌 이후 음료로, 그 전엔 요리에 소량만</li><li>통견과·통포도·방울토마토 통째·떡은 목에 걸릴 수 있어요</li><li>달걀·밀·생선 같은 알레르기 주의 재료도 일부러 늦추지 말고, 완전히 익혀 한 가지씩 소량부터 (습진이 심한 아기는 먼저 진료)</li><li>입술이 붓거나, 숨쉬기 힘들어하거나, 온몸에 두드러기가 나면 바로 병원에 가요</li></ul></section>
@@ -269,7 +276,8 @@ let RS="cur",RONLY=false;
 function recipe(){const a=ageM(),cur=stageIdx(a&&a.m);
   const L=REC.filter(r=>(RS==="all"||(RS==="cur"?r[1]===cur:r[1]===+RS))).map(r=>({r,miss:r[2].filter(k=>status(k)!=="ok"),bad:r[2].some(k=>status(k)==="bad")})).filter(x=>!RONLY||!x.miss.length);
   return `<div class="row">${[["cur","지금 단계"],["0","초기"],["1","중기"],["2","후기"],["3","완료기"],["all","전체"]].map(([k,v])=>`<button class="chip" data-rs="${k}" aria-pressed="${RS===k}">${v}</button>`).join("")}</div>
-<div class="row"><button class="chip" data-ronly="1" aria-pressed="${RONLY}">통과한 재료로만 만들 수 있는 것</button></div>
+<div class="row"><button class="chip" data-ronly="1" aria-pressed="${RONLY}">통과한 재료로만 만들 수 있는 것</button><button class="chip" data-act="frg" aria-pressed="${FRG}">🧊 냉장고 털기</button></div>
+${FRG?fridgeHtml():""}${myrecHtml()}
 ${L.length?L.map(({r,miss,bad})=>`<details class="rec"><summary><b>${esc(r[0])}</b><span class="st">${STAGES[r[1]].k}</span></summary>
 <div class="row">${r[2].map(k=>{const s=status(k);return `<span class="tag" style="${s==="ok"?"border-color:var(--leaf)":s==="bad"?"border-color:var(--bad)":""}">${esc(FM[k].n)}</span>`}).join("")}</div>
 ${bad?`<div class="miss" style="color:var(--bad)">반응이 있었던 재료가 들어 있어요. 빼거나 다른 재료로 바꿔 주세요.</div>`:miss.length?`<div class="miss">아직 테스트 안 된 재료: ${miss.map(k=>esc(FM[k].n)).join(", ")} — 한 가지씩 먼저 먹여 보세요.</div>`:""}
@@ -280,6 +288,7 @@ function logv(){const all=[];Object.entries(S.log).forEach(([k,L])=>L.forEach((x
   const bad=Object.keys(S.log).filter(k=>status(k)==="bad");
   return `${bad.length?`<section class="card" style="border-color:var(--bad)"><h2>반응이 있었던 재료</h2><div class="row">${bad.map(k=>`<button class="chip" data-ing="${k}">${esc(FM[k].n)}</button>`).join("")}</div><p class="note">반응이 있었던 재료는 다시 먹이기 전에 소아청소년과와 상의해 주세요.</p></section>`:""}
 <section class="card"><h2>먹인 기록</h2>${all.length?`<ul class="tl">${all.map(x=>`<li><span class="d">${x.d.slice(5).replace("-","/")}</span><span><b>${esc(FM[x.k]?FM[x.k].n:x.k)}</b><span class="r ${RX[x.r][1]}">${RX[x.r][0]}</span>${x.n?`<br><span class="note" style="margin:0">${esc(x.n)}</span>`:""}</span></li>`).join("")}</ul>`:`<div class="empty">아직 기록이 없어요.<br>재료 탭에서 재료를 누르고 “먹여 봤어요”를 눌러 주세요.</div>`}</section>
+${mealCard()}${growCard()}${famCard()}
 <section class="card"><h2>기록 옮기기</h2><p class="note" style="margin-top:0">기록은 이 폰에만 저장돼요. 다른 폰으로 옮길 땐 아래 글자를 복사해 붙여 넣어요.</p><div class="row"><button class="btn ghost" data-act="copy">기록 복사</button><button class="btn ghost" data-act="paste">기록 붙여넣기</button></div></section>`}
 
 /* ===== 수다방 (커뮤니티) ===== */
@@ -295,16 +304,19 @@ async function tFetch(){const res=await fetch(`https://docs.google.com/spreadshe
 const TRX={l:"❤️ 공감",b:"🙌 도움돼요",g:"🤗 힘내요"};
 function tItem(g,reps){const mine=g.o&&g.o===TD.d,adm=!!TADM(),del=g.x===TDEL,hid=g.rc>=3&&!adm&&!mine;
   if(hid)return `<li class="tp"><p class="note">신고가 많아 가려진 글이에요.</p></li>`;
-  const cat=TCAT.includes(g.p)?g.p:"";
-  return `<li class="tp" data-tid="${g.id}"><div class="tph"><b>${esc(g.n||"익명")}</b>${cat?`<span class="tag">${cat}</span>`:""}<span class="note" style="margin:0">${esc(ago(g.t))}</span>${adm&&g.rc?`<span class="tag al">신고 ${g.rc}</span>`:""}</div>
+  const [c0,mo]=String(g.p).split("@"),cat=TCAT.includes(c0)?c0:"";
+  return `<li class="tp" data-tid="${g.id}"><div class="tph"><b>${esc(g.n||"익명")}</b>${cat?`<span class="tag">${cat}</span>`:""}${mo!==undefined&&mo!==""?`<span class="tag mo">${mo}개월</span>`:""}<span class="note" style="margin:0">${esc(ago(g.t))}</span>${adm&&g.rc?`<span class="tag al">신고 ${g.rc}</span>`:""}</div>
 ${del?`<p class="note">삭제된 글이에요.</p>`:`<p class="tx">${esc(g.x==="📷"?"":g.x).replace(/\n/g,"<br>")}</p>${g.f.length?`<div class="tim">${g.f.map((f,i)=>`<img src="https://drive.google.com/thumbnail?id=${f}&sz=w600" alt="첨부 사진 ${i+1}" loading="lazy" data-tbig="${f}">`).join("")}</div>`:""}
 <div class="trx">${Object.entries(TRX).map(([k,v])=>`<button data-trx="${k}" data-r="${g.id}">${v} <b>${g.rx[k]||""}</b></button>`).join("")}</div>
-<div class="tact"><button data-trep="${g.id}">💬 답글 ${reps.length||""}</button>${mine||adm?`<button data-tedit="${g.id}">수정</button><button data-tdel="${g.id}">삭제</button>`:`<button data-trpt="${g.id}">신고</button>`}</div>`}
+<div class="tact">${cat==="레시피"?`<button data-tsave="${g.id}">📥 내 레시피로 담기</button>`:""}<button data-trep="${g.id}">💬 답글 ${reps.length||""}</button>${mine||adm?`<button data-tedit="${g.id}">수정</button><button data-tdel="${g.id}">삭제</button>`:`<button data-trpt="${g.id}">신고</button>`}</div>`}
 ${reps.length||TOPEN.has(g.id)?`<ul class="treps">${reps.map(r=>{const rm=r.o&&r.o===TD.d;return r.rc>=3&&!adm&&!rm?"":`<li data-tid="${r.id}"><b>${esc(r.n||"익명")}</b> <span class="note" style="margin:0">${esc(ago(r.t))}</span><br>${r.x===TDEL?`<span class="note">삭제된 답글이에요.</span>`:esc(r.x)}${r.x!==TDEL?`<span class="tact">${rm||adm?`<button data-tedit="${r.id}">수정</button><button data-tdel="${r.id}">삭제</button>`:`<button data-trpt="${r.id}">신고</button>`}</span>`:""}</li>`}).join("")}</ul>`:""}
 ${TOPEN.has(g.id)&&!del?`<div class="trw"><input class="srch" id="trin${g.id}" maxlength="200" placeholder="따뜻한 답글을 남겨 주세요"><button class="btn" data-trsend="${g.id}">등록</button></div>`:""}</li>`}
+function tRank(){const el=$("trank");if(!el)return;const ts=g=>Date.parse(String(g.t).replace(" ","T")+":00+09:00")||0,sc=g=>g.rx.l+g.rx.b+g.rx.g,now=Date.now();
+  const L=TALL.filter(g=>g.f.length&&g.x!==TDEL&&g.rc<3&&!/^↪/.test(g.p)&&now-ts(g)<7*864e5).sort((a,b)=>sc(b)-sc(a)||ts(b)-ts(a)).slice(0,6);
+  el.innerHTML=L.length?`<h3 class="jua" style="margin:14px 0 6px">🏆 이번 주 인기 이유식 사진</h3><div class="trk">${L.map((g,i)=>`<button data-tgo="${g.id}"><img src="https://drive.google.com/thumbnail?id=${g.f[0]}&sz=w300" alt="" loading="lazy"><em>${["🥇","🥈","🥉"][i]||i+1}</em><span>${esc(g.n||"익명")} · ❤ ${sc(g)}</span></button>`).join("")}</div>`:""}
 function tPaint(){const L=$("tl");if(!L)return;const reps={};TALL.forEach(g=>{const m=/^↪(\d+)$/.exec(g.p);if(m)(reps[m[1]]=reps[m[1]]||[]).push(g)});
-  const top=TALL.filter(g=>!/^↪/.test(g.p)&&(TCF==="all"||g.p===TCF)&&!(g.x===TDEL&&!(reps[g.id]||[]).length)).reverse();
-  L.innerHTML=top.length?top.map(g=>tItem(g,reps[g.id]||[])).join(""):`<li class="empty">아직 글이 없어요. 첫 글을 남겨 주세요!</li>`;tFocus()}
+  const myM=(()=>{const a=ageM();return a?a.m:null})(),top=TALL.filter(g=>!/^↪/.test(g.p)&&(()=>{const [c,m]=String(g.p).split("@");return TCF==="all"||(TCF==="peer"?(myM!=null&&m!==undefined&&m!==""&&Math.abs(+m-myM)<=1):c===TCF)})()&&!(g.x===TDEL&&!(reps[g.id]||[]).length)).reverse();
+  tRank();L.innerHTML=top.length?top.map(g=>tItem(g,reps[g.id]||[])).join(""):`<li class="empty">아직 글이 없어요. 첫 글을 남겨 주세요!</li>`;tFocus()}
 async function tLoad(){const L=$("tl");if(!L)return;try{await tFetch();tPaint()}catch(e){L.innerHTML=`<li class="empty">글을 못 불러왔어요. 잠시 뒤 새로고침해 주세요.</li>`}}
 function talk(){setTimeout(()=>{TALL.length?tPaint():null;tLoad()},0);
   const nick=(()=>{try{return localStorage.getItem("omnick")||""}catch(e){return""}})();
@@ -315,20 +327,22 @@ function talk(){setTimeout(()=>{TALL.length?tPaint():null;tLoad()},0);
 <div id="tpv" class="tim"></div>
 <div class="row" style="margin-top:8px;align-items:center"><label class="btn ghost" style="display:inline-flex;align-items:center">📷 사진<input id="tpic" type="file" accept="image/*" multiple hidden></label><button class="btn" id="tsend" data-tsend="1">올리기</button><span id="tst" class="note" style="margin:0"></span></div>
 <p class="note">아기 얼굴·이름·주소 같은 개인정보는 올리지 말아 주세요. 아픈 증상은 소아청소년과와 상의해 주세요.</p></section>
-<div class="row" style="margin-top:12px;align-items:center">${[["all","전체"],...TCAT.map(c=>[c,c])].map(([k,v])=>`<button class="chip" data-tcf="${k}" aria-pressed="${TCF===k}">${v}</button>`).join("")}<button class="chip" data-tref="1" aria-label="새로고침" style="margin-left:auto">↻</button></div>
-<ul id="tl" class="tlist"><li class="empty">불러오는 중…</li></ul>`}
+<div class="row" style="margin-top:12px;align-items:center">${[["all","전체"],["peer","우리 아기 또래"],...TCAT.map(c=>[c,c])].map(([k,v])=>`<button class="chip" data-tcf="${k}" aria-pressed="${TCF===k}">${v}</button>`).join("")}<button class="chip" data-tref="1" aria-label="새로고침" style="margin-left:auto">↻</button></div>
+<div id="trank"></div><ul id="tl" class="tlist"><li class="empty">불러오는 중…</li></ul>`}
 function tShrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const s=Math.min(1,1024/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL("image/jpeg",.82))};im.onerror=no;im.src=u})}
 async function tSend(q){const U=await turl();if(!U)throw 0;q.set("app","omul");q.set("d",TD.d);q.set("k",TD.k);const ak=TADM();if(ak)q.set("ak",ak);await fetch(U,{method:"POST",mode:"no-cors",body:q})}
 function tPaintPv(){const p=$("tpv");if(p)p.innerHTML=TIMG.map((d,i)=>`<span class="pvw"><img src="${d}" alt="선택한 사진 ${i+1}"><button data-tpx="${i}" aria-label="사진 빼기">×</button></span>`).join("")}
 document.addEventListener("change",async e=>{if(e.target.id!=="tpic")return;const fs=[...e.target.files].slice(0,3-TIMG.length);for(const f of fs){try{TIMG.push(await tShrink(f))}catch(x){}}e.target.value="";tPaintPv()});
-document.addEventListener("click",async e=>{const t=e.target.closest("[data-tsend],[data-tcf],[data-tref],[data-trx],[data-trep],[data-trsend],[data-tedit],[data-tdel],[data-trpt],[data-tpx],[data-tbig],[data-tadm]");if(!t)return;const D=t.dataset;
+document.addEventListener("click",async e=>{const t=e.target.closest("[data-tsave],[data-tgo],[data-tsend],[data-tcf],[data-tref],[data-trx],[data-trep],[data-trsend],[data-tedit],[data-tdel],[data-trpt],[data-tpx],[data-tbig],[data-tadm]");if(!t)return;const D=t.dataset;
+  if(D.tsave){const g=TALL.find(x=>x.id===+D.tsave);if(!g)return;if(S.myrec.some(m=>m.src===g.id)){toast("이미 담았어요");return}const tx=g.x==="📷"?"":g.x,nm=(tx.split("\n")[0]||"수다방 레시피").slice(0,24);S.myrec.push({i:uid(),n:nm,x:tx,f:g.n||"익명",src:g.id,s:null});save();toast("레시피 탭 > 내 레시피에 담았어요");return}
+  if(D.tgo){const el=document.querySelector(`#tl [data-tid="${D.tgo}"]`);if(el){el.scrollIntoView({block:"center",behavior:"smooth"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),2000)}return}
   if(D.tcf){TCF=D.tcf;document.querySelectorAll("[data-tcf]").forEach(b=>b.setAttribute("aria-pressed",b===t));tPaint();return}
   if(D.tref){t.disabled=true;await tLoad();t.disabled=false;return}
   if(D.tpx){TIMG.splice(+D.tpx,1);tPaintPv();return}
   if(D.tbig){open(`<img src="https://drive.google.com/thumbnail?id=${D.tbig}&sz=w1600" alt="사진" style="width:100%;border-radius:12px"><div class="row"><button class="btn ghost" data-act="close">닫기</button></div>`);return}
   if(D.tsend){const st=$("tst"),tx=$("ttx").value.trim(),n=$("tnick").value.trim()||"익명";if($("thp").value)return;
     if(!tx&&!TIMG.length){st.textContent="내용을 적어 주세요";return}if(Date.now()-TLAST<30000){st.textContent="30초 뒤에 다시 올릴 수 있어요";return}
-    t.disabled=true;st.textContent="올리는 중…";try{const q=new URLSearchParams({n,t:tx,p:$("tcat").value});TIMG.forEach((d,i)=>q.append(i?"i"+i:"i",d));await tSend(q);TLAST=Date.now();try{localStorage.setItem("omnick",n)}catch(x){}
+    t.disabled=true;st.textContent="올리는 중…";try{const am=ageM(),q=new URLSearchParams({n,t:tx,p:$("tcat").value+(am?"@"+am.m:"")});TIMG.forEach((d,i)=>q.append(i?"i"+i:"i",d));await tSend(q);TLAST=Date.now();try{localStorage.setItem("omnick",n)}catch(x){}
       const k=TIMG.length;$("ttx").value="";TIMG=[];tPaintPv();st.textContent="올렸어요!";setTimeout(tLoad,1500+k*1500)}catch(x){st.textContent="못 올렸어요. 잠시 뒤 다시 해 주세요"}t.disabled=false;return}
   if(D.trx){t.disabled=true;const b=t.querySelector("b");b.textContent=(+b.textContent||0)+1;try{await tSend(new URLSearchParams({a:"react",r:D.r,w:D.trx}))}catch(x){}setTimeout(tLoad,1500);return}
   if(D.trep){const id=+D.trep;TOPEN.has(id)?TOPEN.delete(id):TOPEN.add(id);tPaint();const i=$("trin"+id);if(i)i.focus();return}
@@ -378,19 +392,140 @@ document.addEventListener("click",e=>{
   if(e.target.closest("#fzb")){const cur=(()=>{try{return +localStorage.getItem("omfz")||1}catch(x){return 1}})();
     open(`<h2>글자 크기</h2><div class="row">${FZ.map(([n,v])=>`<button class="chip" data-fz="${v}" aria-pressed="${v===cur}" style="font-size:${Math.round(15*v)}px">${n}</button>`).join("")}</div><p class="note">고른 크기는 이 폰에 저장돼요.</p><div class="row"><button class="btn ghost" data-act="close">닫기</button></div>`);return}
   const z=e.target.closest("[data-fz]");if(z){const v=+z.dataset.fz;try{localStorage.setItem("omfz",v)}catch(x){}fzApply(v);document.querySelectorAll("[data-fz]").forEach(b=>b.setAttribute("aria-pressed",b===z))}});
-const V={home,food,recipe,talk,log:logv};
+/* WHO 성장 기준 LMS (0~24개월, 출처: CDC WHO Growth Charts data files) [L,M,S] */
+const LMS={w:{m:[[0.3487,3.3464,0.14602],[0.2297,4.4709,0.13395],[0.1970,5.5675,0.12385],[0.1738,6.3762,0.11727],[0.1553,7.0023,0.11316],[0.1395,7.5105,0.11080],[0.1257,7.9340,0.10958],[0.1134,8.2970,0.10902],[0.1021,8.6151,0.10882],[0.0917,8.9014,0.10881],[0.0820,9.1649,0.10891],[0.0730,9.4122,0.10906],[0.0644,9.6479,0.10925],[0.0563,9.8749,0.10949],[0.0487,10.0953,0.10976],[0.0413,10.3108,0.11007],[0.0343,10.5228,0.11041],[0.0275,10.7319,0.11079],[0.0211,10.9385,0.11119],[0.0148,11.1430,0.11164],[0.0087,11.3462,0.11211],[0.0029,11.5486,0.11261],[-0.0028,11.7504,0.11314],[-0.0083,11.9514,0.11369],[-0.0137,12.1515,0.11426]],f:[[0.3809,3.2322,0.14171],[0.1714,4.1873,0.13724],[0.0962,5.1282,0.13000],[0.0402,5.8458,0.12619],[-0.0050,6.4237,0.12402],[-0.0430,6.8985,0.12274],[-0.0756,7.2970,0.12204],[-0.1039,7.6422,0.12178],[-0.1288,7.9487,0.12181],[-0.1507,8.2254,0.12199],[-0.1700,8.4800,0.12223],[-0.1872,8.7192,0.12247],[-0.2024,8.9481,0.12268],[-0.2158,9.1699,0.12283],[-0.2278,9.3870,0.12294],[-0.2384,9.6008,0.12299],[-0.2478,9.8124,0.12303],[-0.2562,10.0226,0.12306],[-0.2637,10.2315,0.12309],[-0.2703,10.4393,0.12315],[-0.2762,10.6464,0.12323],[-0.2815,10.8534,0.12335],[-0.2862,11.0608,0.12350],[-0.2903,11.2688,0.12369],[-0.2941,11.4775,0.12390]]},h:{m:[[1,49.8842,0.03795],[1,54.7244,0.03557],[1,58.4249,0.03424],[1,61.4292,0.03328],[1,63.8860,0.03257],[1,65.9026,0.03204],[1,67.6236,0.03165],[1,69.1645,0.03139],[1,70.5994,0.03124],[1,71.9687,0.03117],[1,73.2812,0.03118],[1,74.5388,0.03125],[1,75.7488,0.03137],[1,76.9186,0.03154],[1,78.0497,0.03174],[1,79.1458,0.03197],[1,80.2113,0.03222],[1,81.2487,0.03250],[1,82.2587,0.03279],[1,83.2418,0.03310],[1,84.1996,0.03342],[1,85.1348,0.03376],[1,86.0477,0.03410],[1,86.9410,0.03445],[1,87.8161,0.03479]],f:[[1,49.1477,0.03790],[1,53.6872,0.03640],[1,57.0673,0.03568],[1,59.8029,0.03520],[1,62.0899,0.03486],[1,64.0301,0.03463],[1,65.7311,0.03448],[1,67.2873,0.03441],[1,68.7498,0.03440],[1,70.1435,0.03444],[1,71.4818,0.03452],[1,72.7710,0.03464],[1,74.0150,0.03479],[1,75.2176,0.03496],[1,76.3817,0.03514],[1,77.5099,0.03534],[1,78.6055,0.03555],[1,79.6710,0.03576],[1,80.7079,0.03598],[1,81.7182,0.03620],[1,82.7036,0.03643],[1,83.6654,0.03666],[1,84.6040,0.03688],[1,85.5202,0.03711],[1,86.4153,0.03734]]}};
+/* ===== 공통 도우미 ===== */
+const uid=()=>{const a=new Uint8Array(8);crypto.getRandomValues(a);return [...a].map(x=>"abcdefghijklmnopqrstuvwxyz0123456789"[x%36]).join("")};
+const dstr=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const addD=(s,n)=>{const d=new Date(s+"T00:00:00");d.setDate(d.getDate()+n);return dstr(d)};
+const WD=["일","월","화","수","목","금","토"];
+function fixS(){S.plan=S.plan||{};S.cube=S.cube||{};S.meal=S.meal||[];S.grow=S.grow||[];S.myrec=S.myrec||[];S.fridge=S.fridge||[];S.del=S.del||[];S.shop=S.shop||{};
+  Object.entries(S.log).forEach(([k,L])=>L.forEach(x=>{if(!x.i)x.i=(k+"_"+x.d+"_"+(x.t||0)+"_"+x.r).replace(/[^\w-]/g,"")}))}
+fixS();
+function recOf(ref){if(!ref)return null;if(ref[0]==="r"){const r=REC[+ref.slice(2)];return r?{n:r[0],k:r[2],st:r[1]}:null}const m=S.myrec.find(x=>x.i===ref.slice(2));return m?{n:m.n,k:[],st:m.s,my:1}:null}
+
+/* ===== 식단표 · 장보기 · 큐브 재고 ===== */
+const SLOT=[["a","아침"],["b","점심"],["c","저녁"]];
+let PWK=0;
+function plan(){const a=ageM(),cur=stageIdx(a&&a.m),start=addD(today(),PWK*7),days=[...Array(7)].map((_,i)=>addD(start,i));
+  const need={};days.forEach(d=>SLOT.forEach(([s])=>{const v=S.plan[d]&&S.plan[d][s];const r=v&&recOf(v.v);if(r)r.k.forEach(k=>need[k]=(need[k]||0)+1)}));
+  const cubes=Object.entries(S.cube).filter(([k,v])=>v.n>0||v.n===0&&v.t).sort((x,y)=>x[1].n-y[1].n);
+  return `<section class="card"><h2 style="display:flex;align-items:center;gap:6px">식단표 <span style="margin-left:auto"></span><button class="chip" data-pw="-1" aria-label="이전 주">‹</button><button class="chip" data-pw="0">이번 주</button><button class="chip" data-pw="1" aria-label="다음 주">›</button></h2>
+<p class="note" style="margin-top:0">칸을 누르면 레시피를 고를 수 있어요. ${STAGES[cur].k} 기준 ${STAGES[cur].meal}</p>
+<div class="pl">${days.map(d=>{const dt=new Date(d+"T00:00:00");return `<div class="pld${d===today()?" now":""}"><b>${dt.getMonth()+1}/${dt.getDate()}<small>${WD[dt.getDay()]}</small></b>${SLOT.map(([s,n])=>{const v=S.plan[d]&&S.plan[d][s],r=v&&recOf(v.v);return `<button class="pls${r?" on":""}" data-pslot="${d}|${s}"><small>${n}</small>${r?esc(r.n):"+"}</button>`}).join("")}</div>`}).join("")}</div></section>
+<section class="card"><h2>장보기 목록 <span class="note">이 주 식단 기준</span></h2>${Object.keys(need).length?`<ul class="shop">${Object.entries(need).sort((x,y)=>y[1]-x[1]).map(([k,n])=>{const c=S.cube[k]&&S.cube[k].n||0,ck=!!S.shop[start+"|"+k];return `<li><label><input type="checkbox" data-shop="${start}|${k}" ${ck?"checked":""}> <span${ck?' style="text-decoration:line-through;opacity:.6"':""}>${esc(FM[k]?FM[k].n:k)}</span></label><span class="note" style="margin:0">${n}끼${c?` · 큐브 ${c}개 있음`:""}</span></li>`}).join("")}</ul>`:`<div class="empty">식단표에 레시피를 넣으면 필요한 재료가 여기에 모여요</div>`}</section>
+<section class="card"><h2 style="display:flex;align-items:center">큐브 재고<button class="chip" data-act="cubeadd" style="margin-left:auto">+ 큐브 추가</button></h2>
+${cubes.length?`<ul class="cube">${cubes.map(([k,v])=>`<li class="${v.n<=2?"low":""}"><b>${esc(FM[k]?FM[k].n:k)}</b><span class="cn">${v.n}개</span><span class="cb"><button data-cube="${k}|-1" aria-label="하나 먹였어요">−</button><button data-cube="${k}|1" aria-label="하나 추가">+</button></span></li>`).join("")}</ul><p class="note">2개 이하가 되면 홈에 "만들 때예요"를 띄워 드려요. 냉동 큐브는 1~2주 안에 쓰는 게 좋아요.</p>`:`<div class="empty">얼려 둔 큐브를 등록해 두면 하나씩 빼며 관리할 수 있어요</div>`}</section>`}
+function slotSheet(d,s){const a=ageM(),cur=stageIdx(a&&a.m),v=S.plan[d]&&S.plan[d][s];
+  const mine=S.myrec.map(m=>`<button class="chip" data-pset="${d}|${s}|m:${m.i}">${esc(m.n)}</button>`).join("");
+  const byS=st=>REC.map((r,i)=>[r,i]).filter(([r])=>r[1]===st).map(([r,i])=>`<button class="chip${r[2].some(k=>status(k)==="bad")?" bad":""}" data-pset="${d}|${s}|r:${i}">${esc(r[0])}</button>`).join("");
+  open(`<h2>${d.slice(5).replace("-","/")} ${SLOT.find(x=>x[0]===s)[1]}</h2><h3 class="jua">${STAGES[cur].k} 레시피</h3><div class="row">${byS(cur)}</div>${mine?`<h3 class="jua" style="margin-top:12px">내 레시피</h3><div class="row">${mine}</div>`:""}
+<details style="margin-top:12px"><summary>다른 단계 레시피</summary>${[0,1,2,3].filter(x=>x!==cur).map(x=>`<h3 class="jua" style="margin-top:8px">${STAGES[x].k}</h3><div class="row">${byS(x)}</div>`).join("")}</details>
+<div class="row" style="margin-top:14px">${v?`<button class="btn ghost" data-pset="${d}|${s}|">비우기</button>`:""}<button class="btn ghost" data-act="close">닫기</button></div>`)}
+function cubeSheet(){const a=ageM(),m=a?a.m:99;const L=FOOD.filter(f=>f[0]!=="honey"&&f[3]<=Math.max(m,6)).sort((x,y)=>(status(y[0])==="ok")-(status(x[0])==="ok"));
+  open(`<h2>큐브 추가</h2><label class="field">재료<select id="cbk">${L.map(f=>`<option value="${f[0]}">${esc(f[1])}${status(f[0])==="ok"?" ✓":""}</option>`).join("")}</select></label><label class="field">개수<input id="cbn" type="number" inputmode="numeric" min="1" max="60" value="6"></label><div class="row" style="margin-top:12px"><button class="btn" data-act="cubesave">추가</button><button class="btn ghost" data-act="close">닫기</button></div>`)}
+
+/* ===== 알레르기 테스트 일정 ===== */
+function testPlan(){const a=ageM();if(!a||a.m<4)return "";const T=FOOD.filter(f=>status(f[0])==="test").map(f=>{const L=S.log[f[0]],ds=[...new Set(L.map(x=>x.d))].sort(),last=ds[ds.length-1];return{f,n:ds.length,last}});
+  const t=today();let h="";
+  if(T.length)h=T.map(({f,n,last})=>{const gap=Math.round((new Date(t)-new Date(last))/864e5);const msg=last===t?`오늘 ${n}일차 먹였어요 ✓`:gap>3?`${gap}일 쉬었어요. 처음부터 다시 3일 먹여 볼까요?`:`오늘 <b>${n+1}일차</b> 먹여 볼 차례예요`;
+    return `<li><button class="chip" data-ing="${f[0]}">${esc(f[1])}</button><span>${msg}</span><span class="dots">${[0,1,2].map(i=>`<i class="${i<n?"on":""}"></i>`).join("")}</span></li>`}).join("");
+  const next=FOOD.find(f=>f[0]!=="honey"&&!status(f[0])&&f[3]<=Math.max(a.m,6));
+  return `<section class="card"><h2>알레르기 테스트 일정</h2>${h?`<ul class="tst">${h}</ul>`:`<p class="note" style="margin-top:0">지금 테스트 중인 재료가 없어요.</p>`}${next&&T.length<2?`<p style="margin:8px 0 0">다음 새 재료 추천: <button class="chip" data-ing="${next[0]}">${esc(next[1])}</button> <span class="note">오전에 조금씩, 3일 연속</span></p>`:""}<p class="note">새 재료는 한 번에 하나씩, 오전에 먹이면 반응을 지켜보기 좋아요.</p></section>`}
+function cubeLow(){const L=Object.entries(S.cube).filter(([k,v])=>v.n<=2);if(!L.length)return "";return `<section class="card" style="border-color:var(--but)"><h2>🧊 큐브 만들 때예요</h2><p style="margin:0">${L.map(([k,v])=>`${esc(FM[k]?FM[k].n:k)} ${v.n}개`).join(" · ")}</p><a class="note" href="#plan">식단 탭에서 관리하기 →</a></section>`}
+
+/* ===== 먹은 양 · 성장 ===== */
+function Phi(z){const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p}
+function lmsAt(tab,mo){const i=Math.max(0,Math.min(23.999,mo)),a=Math.floor(i),f=i-a,A=tab[a],B=tab[a+1];return A.map((v,j)=>v+(B[j]-v)*f)}
+function pctOf(kind,sex,mo,x){if(!sex||mo<0||mo>24||!x)return null;const [L,M,Sd]=lmsAt(LMS[kind][sex],mo);const z=L?(Math.pow(x/M,L)-1)/(L*Sd):Math.log(x/M)/Sd;return Math.round(Phi(z)*100)}
+function moAt(d){if(!S.baby.birth)return null;return (new Date(d+"T00:00:00")-new Date(S.baby.birth+"T00:00:00"))/864e5/30.4375}
+function mealCard(){const t=today(),days=[...Array(7)].map((_,i)=>addD(t,i-6));const tot=days.map(d=>S.meal.filter(x=>x.d===d).reduce((s,x)=>s+(+x.g||0),0));const mx=Math.max(100,...tot);
+  let fe=0;Object.entries(S.log).forEach(([k,L])=>L.forEach(x=>{if(x.g&&days.includes(x.d)&&NUT[k])fe+=x.g*NUT[k][3]/100}));
+  const td=S.meal.filter(x=>x.d===t);
+  return `<section class="card"><h2>먹은 양</h2><div class="row" style="align-items:flex-end"><label class="field" style="flex:1 1 90px;margin:0">끼니<select id="mlw">${SLOT.map(([s,n])=>`<option value="${s}">${n}</option>`).join("")}<option value="d">간식</option></select></label><label class="field" style="flex:1 1 90px;margin:0">먹은 양(g)<input id="mlg" type="number" inputmode="numeric" min="1" max="400" placeholder="예: 90"></label><button class="btn" data-act="mealadd">기록</button></div>
+${td.length?`<p class="note">오늘: ${td.map(x=>`${({a:"아침",b:"점심",c:"저녁",d:"간식"})[x.w]} ${x.g}g <button class="edit" data-mdel="${x.i}">지우기</button>`).join(" · ")}</p>`:""}
+<svg class="bars" viewBox="0 0 280 120" role="img" aria-label="최근 7일 먹은 양">${tot.map((v,i)=>{const h=Math.round(v/mx*78);return `<rect x="${i*40+8}" y="${96-h}" width="24" height="${h||1}" rx="5" fill="${days[i]===t?"var(--pri)":"var(--pri2)"}" opacity="${days[i]===t?1:.55}"/><text x="${i*40+20}" y="${92-h}" text-anchor="middle" font-size="10" fill="currentColor">${v||""}</text><text x="${i*40+20}" y="112" text-anchor="middle" font-size="10" fill="currentColor">${WD[new Date(days[i]+"T00:00:00").getDay()]}</text>`}).join("")}</svg>
+<p class="note">최근 7일 철분(재료 기록에 g을 적은 것만): 약 ${fe.toFixed(1)}mg. 6~11개월 아기는 하루 6mg 정도가 권장돼요(2020 한국인 영양소 섭취기준).</p></section>`}
+function growCard(){const sex=S.baby.sex,L=S.grow.slice().sort((a,b)=>a.d.localeCompare(b.d));const last=L[L.length-1];
+  const chart=(()=>{if(!sex||!L.length)return "";const W=280,H=150,x=mo=>14+mo/24*(W-24),ws=[3,50,97].map(p=>[...Array(25)].map((_,m)=>{const [l,M,s]=LMS.w[sex][m],z={3:-1.881,50:0,97:1.881}[p];return l?M*Math.pow(1+l*s*z,1/l):M*Math.exp(s*z)}));const ymax=16,y=v=>H-14-v/ymax*(H-24);
+    return `<svg class="gc" viewBox="0 0 ${W} ${H}" role="img" aria-label="몸무게 성장 곡선">${ws.map((c,j)=>`<polyline fill="none" stroke="${j===1?"var(--leaf)":"var(--line)"}" stroke-width="${j===1?2:1.5}" points="${c.map((v,m)=>x(m)+","+y(v)).join(" ")}"/>`).join("")}${[0,6,12,18,24].map(m=>`<text x="${x(m)}" y="${H-2}" font-size="9" text-anchor="middle" fill="currentColor">${m}개월</text>`).join("")}${L.filter(g=>g.w&&moAt(g.d)<=24).map(g=>`<circle cx="${x(moAt(g.d))}" cy="${y(g.w)}" r="3.5" fill="var(--pri)"/>`).join("")}</svg><p class="note" style="margin-top:0">초록 선은 또래 중간값, 회색 선은 3%·97% 범위예요 (몸무게)</p>`})();
+  return `<section class="card"><h2>성장 기록</h2>${sex?"":`<p class="note" style="margin-top:0">또래와 비교하려면 <button class="edit" data-act="baby">아기 정보</button>에서 성별을 골라 주세요.</p>`}
+<div class="row" style="align-items:flex-end"><label class="field" style="flex:1 1 120px;margin:0">날짜<input id="gd" type="date" value="${today()}"></label><label class="field" style="flex:1 1 70px;margin:0">몸무게(kg)<input id="gw" type="number" step="0.01" inputmode="decimal" placeholder="8.2"></label><label class="field" style="flex:1 1 70px;margin:0">키(cm)<input id="gh" type="number" step="0.1" inputmode="decimal" placeholder="70.5"></label><button class="btn" data-act="growadd">기록</button></div>
+${last?`<div class="kv" style="margin-top:12px"><div><b>${last.w?last.w+"kg":"-"}</b><span>몸무게${(()=>{const p=pctOf("w",sex,moAt(last.d),last.w);return p!=null?` · 또래 100명 중 무거운 순 ${101-Math.max(1,p)}번째쯤`:""})()}</span></div><div><b>${last.h?last.h+"cm":"-"}</b><span>키${(()=>{const p=pctOf("h",sex,moAt(last.d),last.h);return p!=null?` · 또래 100명 중 큰 순 ${101-Math.max(1,p)}번째쯤`:""})()}</span></div></div>`:""}
+${chart}${L.length?`<ul class="tl">${L.slice().reverse().map(g=>`<li><span class="d">${g.d.slice(2).replace(/-/g,"/")}</span><span>${g.w?g.w+"kg":""} ${g.h?g.h+"cm":""} <button class="edit" data-gdel="${g.i}">지우기</button></span></li>`).join("")}</ul>`:""}
+<p class="note">비교 기준: WHO 성장 기준(질병관리청 2017 성장도표에서 0~35개월에 쓰는 기준), 24개월까지. 순위는 대략적인 참고용이에요. 걱정되면 영유아 검진 때 상담해 주세요.</p></section>`}
+
+/* ===== 냉장고 털기 ===== */
+let FRG=false;
+function fridgeHtml(){const a=ageM(),m=a?a.m:99,cur=stageIdx(a&&a.m),have=new Set(S.fridge);
+  const L=REC.map((r,i)=>[r,i]).filter(([r])=>r[1]<=cur&&r[2].every(k=>have.has(k))&&!r[2].some(k=>status(k)==="bad"));
+  return `<section class="card"><h2>🧊 냉장고 털기</h2><p class="note" style="margin-top:0">집에 있는 재료를 누르면, 지금 단계까지 만들 수 있는 레시피만 보여 줘요.</p>
+<div class="row">${FOOD.filter(f=>f[0]!=="honey"&&f[3]<=Math.max(m,6)).map(f=>`<button class="chip" data-frg="${f[0]}" aria-pressed="${have.has(f[0])}">${esc(f[1])}</button>`).join("")}</div>
+${have.size?`<div class="row" style="margin-top:8px"><button class="edit" data-act="frgclr">모두 해제</button></div>`:""}
+<h3 class="jua" style="margin-top:12px">만들 수 있는 레시피 ${L.length}개</h3>${L.length?`<div class="row">${L.map(([r,i])=>`<button class="chip" data-recopen="${i}">${esc(r[0])} <small>${STAGES[r[1]].k}</small></button>`).join("")}</div>`:`<div class="empty">재료를 더 골라 보세요</div>`}</section>`}
+function myrecHtml(){if(!S.myrec.length)return "";return `<section class="card"><h2>내 레시피 <span class="note">수다방에서 담은 것</span></h2>${S.myrec.map(m=>`<details class="rec"><summary><b>${esc(m.n)}</b><span class="st">${m.f?esc(m.f):"내 레시피"}</span></summary><p style="white-space:pre-wrap;margin:6px 0">${esc(m.x)}</p><button class="edit" data-mrdel="${m.i}">지우기</button></details>`).join("")}</section>`}
+
+/* ===== 가족 공유 ===== */
+const FAMT={busy:false,q:0,last:0};
+function famCard(){const c=S.fam&&S.fam.c;return `<section class="card"><h2>가족과 함께 쓰기</h2>${c?`<p style="margin:0">가족 코드 <b class="fcode">${c.slice(0,4)}-${c.slice(4,8)}-${c.slice(8)}</b></p><p class="note">다른 가족 폰의 오물오물 → 기록 탭 → "코드 입력"에 이 코드를 넣으면 기록·식단·큐브·성장이 함께 맞춰져요. 코드는 가족에게만 알려 주세요.</p><div class="row"><button class="btn" data-act="famsync">지금 맞추기</button><button class="btn ghost" data-act="famcopy">코드 복사</button><button class="btn ghost" data-act="famoff">연결 끊기</button></div><p class="note" id="famst">${FAMT.last?"마지막으로 맞춘 시간: "+new Date(FAMT.last).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"}):""}</p>`:`<p class="note" style="margin-top:0">엄마·아빠·할머니 폰의 기록을 하나로 합쳐요. 한 폰에서 코드를 만들고, 다른 폰에서 그 코드를 넣으면 돼요.</p><div class="row"><button class="btn" data-act="famnew">가족 코드 만들기</button><button class="btn ghost" data-act="famjoin">코드 입력</button></div>`}</section>`}
+function famMerge(A,B){const del=[...new Set([...(A.del||[]),...(B.del||[])])].slice(-800),D=new Set(del),o={...A,del};
+  const log={};[B,A].forEach(X=>Object.entries(X.log||{}).forEach(([k,L])=>L.forEach(x=>{if(x.i&&!D.has(x.i))(log[k]=log[k]||{})[x.i]=x})));
+  o.log={};Object.entries(log).forEach(([k,m])=>{const L=Object.values(m).sort((a,b)=>a.d.localeCompare(b.d)||(a.t||0)-(b.t||0));if(L.length)o.log[k]=L});
+  ["meal","grow","myrec"].forEach(f=>{const m={};[B,A].forEach(X=>(X[f]||[]).forEach(x=>{if(x.i&&!D.has(x.i))m[x.i]=x}));o[f]=Object.values(m)});
+  o.plan={};[A,B].forEach(X=>Object.entries(X.plan||{}).forEach(([d,sl])=>Object.entries(sl).forEach(([s,v])=>{const c=o.plan[d]&&o.plan[d][s];if(!c||(v.t||0)>(c.t||0))(o.plan[d]=o.plan[d]||{})[s]=v})));
+  o.cube={};[A,B].forEach(X=>Object.entries(X.cube||{}).forEach(([k,v])=>{const c=o.cube[k];if(!c||(v.t||0)>(c.t||0))o.cube[k]=v}));
+  o.baby=((B.baby&&B.baby.t)||0)>((A.baby&&A.baby.t)||0)?B.baby:A.baby;o.fam=A.fam;return o}
+async function famSync(quiet){if(!S.fam||FAMT.busy)return;FAMT.busy=true;const st=$("famst");if(st&&!quiet)st.textContent="맞추는 중…";
+  try{const U=await turl();if(!U)throw 0;const r=await fetch(`${U}?a=famget&fc=${S.fam.c.slice(0,6)}&fs=${S.fam.c.slice(6)}&_=${Date.now()}`);const j=await r.json();
+    if(j&&j.err==="auth")throw new Error("auth");
+    if(j&&j.data){const {fam,...rem}=j.data;S=famMerge(S,rem);fixS();try{localStorage.setItem("omul",JSON.stringify(S))}catch(e){}}
+    const {fam,shop,fridge,...out}=S;await fetch(U,{method:"POST",mode:"no-cors",body:new URLSearchParams({app:"omul",a:"famput",fc:S.fam.c.slice(0,6),fs:S.fam.c.slice(6),j:JSON.stringify(out),d:TD.d,k:TD.k})});
+    FAMT.last=Date.now();if(!quiet){toast("가족 기록을 맞췄어요")}if(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){}else route()}
+  catch(e){if(!quiet)toast(e&&e.message==="auth"?"가족 코드가 맞지 않아요":"맞추지 못했어요. 잠시 뒤 다시 해 주세요")}FAMT.busy=false}
+function famQueue(){if(!S.fam)return;clearTimeout(FAMT.q);FAMT.q=setTimeout(()=>famSync(true),4000)}
+addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&S.fam&&Date.now()-FAMT.last>60000)famSync(true)});
+setTimeout(()=>{if(S.fam)famSync(true)},1200);
+
+/* ===== 클릭 처리 ===== */
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.shop){S.shop[t.dataset.shop]=t.checked;save();route()}});
+document.addEventListener("click",e=>{const t=e.target.closest("[data-pw],[data-pslot],[data-pset],[data-cube],[data-mdel],[data-gdel],[data-frg],[data-recopen],[data-mrdel],[data-act]");if(!t)return;const D=t.dataset;
+  if(D.pw!=null){PWK=D.pw==="0"?0:PWK+(+D.pw);route();return}
+  if(D.pslot){const [d,s]=D.pslot.split("|");slotSheet(d,s);return}
+  if(D.pset!=null){const [d,s,v]=D.pset.split("|");S.plan[d]=S.plan[d]||{};S.plan[d][s]={v:v||"",t:Date.now()};save();close();route();return}
+  if(D.cube){const [k,n]=D.cube.split("|");const c=S.cube[k]||{n:0};S.cube[k]={n:Math.max(0,c.n+(+n)),t:Date.now()};save();route();if(+n<0&&S.cube[k].n<=2)toast(`${FM[k]?FM[k].n:k} 큐브가 ${S.cube[k].n}개 남았어요`);return}
+  if(D.mdel){S.meal=S.meal.filter(x=>x.i!==D.mdel);S.del.push(D.mdel);save();route();return}
+  if(D.gdel){S.grow=S.grow.filter(x=>x.i!==D.gdel);S.del.push(D.gdel);save();route();return}
+  if(D.mrdel){S.myrec=S.myrec.filter(x=>x.i!==D.mrdel);S.del.push(D.mrdel);save();route();return}
+  if(D.frg){const i=S.fridge.indexOf(D.frg);i<0?S.fridge.push(D.frg):S.fridge.splice(i,1);save();const y=scrollY;route();scrollTo(0,y);return}
+  if(D.recopen){const nm=REC[+D.recopen][0];FRG=false;RS="all";if(location.hash!=="#recipe")location.hash="#recipe";else route();setTimeout(()=>{const ds=[...document.querySelectorAll("details.rec")].find(x=>x.querySelector("summary b").textContent===nm);if(ds){ds.open=true;ds.scrollIntoView({block:"center"})}},120);return}
+  const a=D.act;if(!a)return;
+  if(a==="cubeadd")cubeSheet();
+  else if(a==="cubesave"){const k=$("cbk").value,n=Math.max(1,Math.min(60,+$("cbn").value||0));const c=S.cube[k]||{n:0};S.cube[k]={n:c.n+n,t:Date.now()};save();close();route();toast("큐브를 추가했어요")}
+  else if(a==="mealadd"){const g=+$("mlg").value;if(!(g>0&&g<1000)){toast("먹은 양을 g으로 적어 주세요");return}S.meal.push({i:uid(),d:today(),w:$("mlw").value,g});save();route();toast("기록했어요")}
+  else if(a==="growadd"){const d=$("gd").value||today(),w=+$("gw").value||0,h=+$("gh").value||0;if(!w&&!h){toast("몸무게나 키를 적어 주세요");return}S.grow.push({i:uid(),d,w:w||null,h:h||null});save();route();toast("기록했어요")}
+  else if(a==="frg"){FRG=!FRG;route()}
+  else if(a==="frgclr"){S.fridge=[];save();route()}
+  else if(a==="famnew"){S.fam={c:uid().slice(0,6).toUpperCase()+uid().slice(0,6).toUpperCase()};S.fam.c=S.fam.c.replace(/[^A-Z0-9]/g,"X");save();famSync();route()}
+  else if(a==="famjoin")open(`<h2>가족 코드 입력</h2><label class="field">다른 폰에 보이는 코드<input id="fjc" maxlength="16" placeholder="ABCD-EFGH-JKLM" autocapitalize="characters"></label><p class="note">이 폰의 기록과 가족 기록이 합쳐져요.</p><div class="row"><button class="btn" data-act="famjoindo">연결</button><button class="btn ghost" data-act="close">닫기</button></div>`)
+  else if(a==="famjoindo"){const c=$("fjc").value.toUpperCase().replace(/[^A-Z0-9]/g,"");if(c.length!==12){toast("코드 12자리를 확인해 주세요");return}S.fam={c};save();close();famSync()}
+  else if(a==="famsync")famSync()
+  else if(a==="famcopy"){const c=S.fam.c,s=`${c.slice(0,4)}-${c.slice(4,8)}-${c.slice(8)}`;(navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(()=>toast("복사했어요"),()=>toast(s))}
+  else if(a==="famoff"){delete S.fam;save();route();toast("이 폰의 연결을 끊었어요")}
+});
+
+const V={home,food,recipe,plan,talk,log:logv};
 function route(){const h=(location.hash||"#home").slice(1),v=V[h]?h:"home";document.querySelectorAll(".tabs a").forEach(a=>{if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   hero();$("main").innerHTML=V[v]();const q=$("fq");if(q){q.oninput=()=>{FQ=q.value.trim();const p=q.selectionStart;$("main").innerHTML=food();const n=$("fq");n.focus();n.setSelectionRange(p,p);n.oninput=q.oninput}}}
 function open(html){$("sheet").innerHTML=html;$("dlg").hidden=false;const f=$("sheet").querySelector("input,button");if(f)f.focus()}
 function close(){$("dlg").hidden=true}
-function babyForm(){open(`<h2>아기 정보</h2><label class="field">이름(태명도 좋아요)<input id="bn" value="${esc(S.baby.name)}" maxlength="12" placeholder="예: 콩이"></label><label class="field">생년월일<input id="bb" type="date" value="${esc(S.baby.birth)}" max="${today()}"></label><div class="row" style="margin-top:16px"><button class="btn" data-act="bsave">저장</button><button class="btn ghost" data-act="close">닫기</button></div>`)}
+function babyForm(){open(`<h2>아기 정보</h2><label class="field">이름(태명도 좋아요)<input id="bn" value="${esc(S.baby.name)}" maxlength="12" placeholder="예: 콩이"></label><label class="field">생년월일<input id="bb" type="date" value="${esc(S.baby.birth)}" max="${today()}"></label><label class="field">성별 (성장 비교용)<select id="bsx"><option value="">선택 안 함</option><option value="m" ${S.baby.sex==="m"?"selected":""}>남아</option><option value="f" ${S.baby.sex==="f"?"selected":""}>여아</option></select></label><div class="row" style="margin-top:16px"><button class="btn" data-act="bsave">저장</button><button class="btn ghost" data-act="close">닫기</button></div>`)}
 function nutHtml(k){const v=NUT[k];if(!v)return "";const L=[["열량",0,"kcal"],["단백질",1,"g"],["철",3,"mg"],["칼슘",2,"mg"],["아연",4,"mg"],["비타민C",5,"mg"]];
   return `<h3 class="jua" style="margin-top:14px">영양 <span class="note" style="margin:0">생것 100g 기준</span></h3><div class="nut">${L.map(([n,i,u])=>`<div${i===3&&FEHI(k)?' class="hi"':""}><small>${n}</small><b>${v[i]==null?"-":v[i]}</b><small>${u}</small></div>`).join("")}</div>${["laver","sesame","peanut"].includes(k)?`<p class="note">한 번에 아주 조금만 쓰는 재료라 실제 섭취량은 훨씬 적어요.</p>`:""}<p class="note" style="margin-top:4px">${NSRC}</p>`}
 function ingSheet(k){const f=FM[k],L=S.log[k]||[],s=status(k);let pick="ok";
   open(`<h2>${esc(f.n)}</h2><div class="row"><span class="tag">${G[f.g]}</span><span class="tag">${f.m}개월부터</span>${f.al?`<span class="tag al">알레르기 주의</span>`:""}<span class="tag">${stTxt[s]}</span></div>
 <h3 class="jua" style="margin-top:14px">손질</h3><p style="margin:2px 0">${esc(f.prep)}</p>${f.warn?`<h3 class="jua" style="margin-top:10px">주의</h3><p style="margin:2px 0">${esc(f.warn)}</p>`:""}${nutHtml(k)}
 ${k==="honey"?`<p class="note" style="color:var(--bad)">돌 전 아기에게는 기록하지 말고 먹이지 마세요.</p>`:`<h3 class="jua" style="margin-top:16px">오늘 먹여 봤어요</h3><div class="rx">${Object.entries(RX).map(([r,v])=>`<button data-rx="${r}" aria-pressed="${r==="ok"}">${v[0]}</button>`).join("")}</div>
-<label class="field">메모 (선택)<input id="rn" maxlength="60" placeholder="예: 입 주변 살짝 빨개짐, 30분 뒤 사라짐"></label>
+<label class="field">먹인 양 g (선택, 철분 계산용)<input id="rg" type="number" inputmode="numeric" min="1" max="300" placeholder="예: 10"></label><label class="field">메모 (선택)<input id="rn" maxlength="60" placeholder="예: 입 주변 살짝 빨개짐, 30분 뒤 사라짐"></label>
 <div class="row" style="margin-top:14px"><button class="btn" data-act="logadd" data-k="${k}">기록하기</button><button class="btn ghost" data-act="close">닫기</button></div>`}
 ${L.length?`<h3 class="jua" style="margin-top:18px">이 재료 기록 (${new Set(L.map(x=>x.d)).size}일)</h3><ul class="tl">${L.slice().reverse().map((x,j)=>`<li><span class="d">${x.d.slice(5).replace("-","/")}</span><span><span class="r ${RX[x.r][1]}">${RX[x.r][0]}</span> ${esc(x.n||"")} <button class="edit" data-act="logdel" data-k="${k}" data-i="${L.length-1-j}">지우기</button></span></li>`).join("")}</ul>`:""}`);
   $("sheet").dataset.pick="ok"}
@@ -401,13 +536,13 @@ document.addEventListener("click",e=>{const t=e.target.closest("[data-act],[data
   if(t.dataset.rx){$("sheet").querySelectorAll("[data-rx]").forEach(b=>b.setAttribute("aria-pressed",b===t));$("sheet").dataset.pick=t.dataset.rx;return}
   const a=t.dataset.act;
   if(a==="baby")babyForm();else if(a==="close")close();
-  else if(a==="bsave"){S.baby={name:$("bn").value.trim(),birth:$("bb").value};save();close();route();toast("저장했어요")}
-  else if(a==="logadd"){const k=t.dataset.k,r=$("sheet").dataset.pick||"ok";(S.log[k]=S.log[k]||[]).push({d:today(),r,n:$("rn").value.trim(),t:Date.now()});save();close();route();toast(r==="bad"?"기록했어요. 증상이 계속되면 병원에 가 보세요":"기록했어요")}
-  else if(a==="logdel"){const k=t.dataset.k;S.log[k].splice(+t.dataset.i,1);if(!S.log[k].length)delete S.log[k];save();ingSheet(k);route()}
+  else if(a==="bsave"){S.baby={name:$("bn").value.trim(),birth:$("bb").value,sex:$("bsx").value,t:Date.now()};save();close();route();toast("저장했어요")}
+  else if(a==="logadd"){const k=t.dataset.k,r=$("sheet").dataset.pick||"ok";(S.log[k]=S.log[k]||[]).push({i:uid(),d:today(),r,n:$("rn").value.trim(),g:+(($("rg")||{}).value)||undefined,t:Date.now()});save();close();route();toast(r==="bad"?"기록했어요. 증상이 계속되면 병원에 가 보세요":"기록했어요")}
+  else if(a==="logdel"){const k=t.dataset.k;const rm=S.log[k].splice(+t.dataset.i,1)[0];if(rm&&rm.i)S.del.push(rm.i);if(!S.log[k].length)delete S.log[k];save();ingSheet(k);route()}
   else if(a==="install"){doInstall()}
   else if(a==="copy"){const s=JSON.stringify(S);(navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(()=>toast("복사했어요. 다른 폰에서 붙여넣기 하세요"),()=>open(`<h2>기록 복사</h2><p class="note">아래 글자를 길게 눌러 전부 복사하세요.</p><textarea class="srch" style="width:100%;min-height:160px">${esc(s)}</textarea><div class="row"><button class="btn ghost" data-act="close">닫기</button></div>`))}
   else if(a==="paste")open(`<h2>기록 붙여넣기</h2><p class="note">다른 폰에서 복사한 글자를 붙여 넣으면 지금 기록을 바꿔요.</p><textarea id="pt" class="srch" style="width:100%;min-height:160px"></textarea><div class="row"><button class="btn" data-act="pdo">가져오기</button><button class="btn ghost" data-act="close">닫기</button></div>`);
-  else if(a==="pdo"){try{const v=JSON.parse($("pt").value);if(!v||typeof v.log!=="object")throw 0;S={baby:v.baby||{name:"",birth:""},log:v.log};save();close();route();toast("가져왔어요")}catch(x){toast("글자가 올바르지 않아요")}}
+  else if(a==="pdo"){try{const v=JSON.parse($("pt").value);if(!v||typeof v.log!=="object")throw 0;S={...v,baby:v.baby||{name:"",birth:""},log:v.log};fixS();save();close();route();toast("가져왔어요")}catch(x){toast("글자가 올바르지 않아요")}}
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("dlg").hidden)close()});
 addEventListener("hashchange",route);route();
