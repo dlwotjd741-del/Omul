@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오물오물</title>
+<meta name="theme-color" content="#f08a6c">
+<meta name="description" content="아기 월령별 이유식 단계, 재료 알레르기 테스트 기록, 단계별 레시피를 한 곳에. 무료, 설치 없이 바로.">
+<meta property="og:title" content="오물오물 – 이유식 수첩"><meta property="og:description" content="월령별 이유식 단계·재료 테스트 기록·레시피"><meta property="og:image" content="https://dlwotjd741-del.github.io/Omul/icon-512.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="오물오물">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 다정하고 차분한 육아 수첩. 겁주지 않고 정확하게.
+   IDEA: 냉장고에 붙여 두는 아기 이유식 수첩 — 단계 눈금, 재료 체크표, 레시피 카드.
+   PICTURE: 김이 오르는 아기 그릇과 숟가락, 그 옆 단계 눈금(초기→완료기)에 지금 위치.
+   COLOUR and TYPE: 살구 #f08a6c 주색, 버터 #ffd36b 보조, 잎 #5fae7a(자라는 것=통과 표시), 흰 바탕·짙은 밤색 글씨. 제목 Jua, 본문 Gowun Dodum.
+   LAYOUT: 위에 아기 카드+그림, 아래 탭(홈·재료·레시피·기록) 한 줄, 내용은 한 칼럼 카드. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1d1714);--ink:light-dark(#3b2a24,#f6ebe4);--mute:light-dark(#8a756b,#b9a69c);--card:light-dark(#fff7f2,#2a211d);--line:light-dark(#f1dfd4,#3e322c);--pri:#f08a6c;--pri2:light-dark(#d9694a,#ff9f84);--but:#ffd36b;--leaf:#5fae7a;--warn:#e9a23b;--bad:#e05a4f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.jua{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400;margin:0;line-height:1.15}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,14px) 110px}
+.hero{background:linear-gradient(170deg,light-dark(#ffe9df,#3a2620),light-dark(#fff6e0,#2b2318));padding:22px max(4vw,14px) 18px}
+.hin{max-width:760px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:center}
+.brand{display:flex;align-items:baseline;gap:8px}.brand h1{font-size:40px;color:var(--pri2)}.brand span{font-size:13px;color:var(--mute)}
+.baby{margin-top:10px}.baby .nm{font-size:22px}.baby .age{font-size:15px;color:var(--mute)}
+.stg{margin-top:10px;display:inline-flex;align-items:center;gap:8px;background:var(--pri);color:#fff;border-radius:999px;padding:6px 14px;font-family:Jua;font-size:18px}
+.edit{border:0;background:none;color:var(--pri2);text-decoration:underline;cursor:pointer;padding:6px 0;font-size:14px}
+.pic{width:100%;max-width:300px;justify-self:end}
+.meter{margin-top:14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.meter div{height:10px;border-radius:5px;background:var(--line)}.meter div.on{background:var(--pri)}.meter div.done{background:light-dark(#f6c2b1,#7a4a3d)}
+.mlab{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;font-size:12.5px;color:var(--mute);margin-top:3px}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;justify-content:center}
+.tabs a{flex:1;max-width:190px;text-align:center;padding:13px 4px 11px;color:var(--mute);text-decoration:none;font-family:Jua;font-size:17px;border-bottom:3px solid transparent}
+.tabs a[aria-current=page]{color:var(--pri2);border-color:var(--pri)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.card h2{font-size:22px;margin-bottom:6px}.card h3{font-size:18px;margin:12px 0 4px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:8px}
+.kv div{background:var(--bg);border-radius:12px;padding:10px 12px}.kv b{display:block;font-family:Jua;font-size:19px;font-weight:400}.kv span{font-size:13px;color:var(--mute)}
+ul.tips{margin:6px 0 0;padding-left:20px}ul.tips li{margin:3px 0}
+.safe{border-color:light-dark(#f4c9a8,#6b4a33);background:light-dark(#fff3e6,#2d2219)}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.srch{flex:1 1 220px;min-height:46px;border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--card);font-size:16px}
+.chip{min-height:40px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;cursor:pointer;font-size:14.5px}
+.chip[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:12px}
+.ing{position:relative;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 12px 10px;cursor:pointer;min-height:96px}
+.ing b{display:block;font-family:Jua;font-weight:400;font-size:19px}.ing small{color:var(--mute);font-size:13px}
+.ing .dot{position:absolute;top:12px;right:12px;width:12px;height:12px;border-radius:50%;background:var(--line)}
+.ing.ok .dot{background:var(--leaf)}.ing.test .dot{background:var(--but)}.ing.bad .dot{background:var(--bad)}.ing.late{opacity:.55}
+.tag{display:inline-block;font-size:12px;border-radius:7px;padding:1px 7px;margin:5px 4px 0 0;background:var(--bg);border:1px solid var(--line)}
+.tag.al{border-color:#e9a23b;color:light-dark(#9a5d0b,#ffc56b)}.tag.no{border-color:var(--bad);color:var(--bad)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.rec{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:14px 16px;margin-top:10px}
+.rec summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px}.rec summary::-webkit-details-marker{display:none}
+.rec summary b{font-family:Jua;font-weight:400;font-size:19px;flex:1}.rec .st{font-size:12.5px;background:var(--pri);color:#fff;border-radius:7px;padding:2px 8px;flex:none}
+.rec ol{padding-left:20px;margin:8px 0 0}.rec .amt{margin-top:8px;font-size:14.5px}
+.miss{font-size:12.5px;color:var(--warn);margin-top:6px}
+.tl{list-style:none;margin:10px 0 0;padding:0}.tl li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.tl .d{font-family:Jua;color:var(--mute);white-space:nowrap}.tl .r{font-size:13px;border-radius:7px;padding:1px 8px;margin-left:6px;white-space:nowrap}
+.r.ok{background:light-dark(#e2f4e8,#22392a);color:light-dark(#2c7a47,#8fd8a6)}.r.warn{background:light-dark(#fff1d6,#3d3018);color:light-dark(#9a5d0b,#ffc56b)}.r.bad{background:light-dark(#fde3e0,#41211e);color:var(--bad)}
+.empty{text-align:center;color:var(--mute);padding:26px 10px}
+.btn{min-height:46px;border:0;border-radius:14px;padding:10px 18px;background:var(--pri);color:#fff;font-family:Jua;font-size:17px;cursor:pointer}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--but);outline-offset:2px}
+.dlg{position:fixed;inset:0;z-index:20;background:rgba(30,18,12,.45);display:flex;align-items:flex-end;justify-content:center}
+.dlg[hidden]{display:none}
+.sheet{width:min(560px,100%);max-height:88vh;overflow:auto;background:var(--bg);border-radius:22px 22px 0 0;padding:18px 18px 26px}
+.sheet h2{font-size:24px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.field{display:flex;flex-direction:column;gap:4px;margin-top:12px;font-size:14px;color:var(--mute)}
+.field input,.field select,.field textarea{min-height:46px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);font-size:16px;color:var(--ink)}
+.rx{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.rx button{min-height:52px;border:2px solid var(--line);background:var(--card);border-radius:14px;cursor:pointer;font-size:15px}
+.rx button[aria-pressed=true]{border-color:var(--pri);background:light-dark(#ffeee8,#3a2620)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}.toast.on{opacity:1}
+@media(max-width:600px){.hin{grid-template-columns:minmax(0,1fr) 120px}.brand h1{font-size:32px}.pic{max-width:120px}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.steam{animation:none!important}}
+.steam{animation:rise 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}.s2{animation-delay:-1.1s}.s3{animation-delay:-2.2s}
+@keyframes rise{0%{opacity:0;transform:translateY(8px) scaleY(.8)}40%{opacity:.85}100%{opacity:0;transform:translateY(-16px) scaleY(1.1)}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hin">
+    <div>
+      <div class="brand"><h1>오물오물</h1><span>이유식 수첩</span><button class="chip" id="inst" hidden style="margin-left:auto;min-height:34px;padding:4px 12px;background:var(--pri);color:#fff;border:0">앱 설치</button></div>
+      <div class="baby" id="baby"></div>
+      <div class="meter" id="meter"><div></div><div></div><div></div><div></div></div>
+      <div class="mlab"><span>초기</span><span>중기</span><span>후기</span><span>완료기</span></div>
+    </div>
+    <svg class="pic" viewBox="0 0 300 240" role="img" aria-label="김이 오르는 아기 이유식 그릇과 숟가락">
+      <ellipse cx="150" cy="214" rx="118" ry="14" fill="#000" opacity=".08"/>
+      <g fill="none" stroke="#f3b9a6" stroke-width="7" stroke-linecap="round">
+        <path class="steam" d="M118 92 q-12 -18 0 -34 q12 -16 0 -32"/><path class="steam s2" d="M150 88 q-12 -18 0 -34 q12 -16 0 -32"/><path class="steam s3" d="M182 92 q-12 -18 0 -34 q12 -16 0 -32"/>
+      </g>
+      <path d="M40 112 h220 q-6 92 -110 96 q-104 -4 -110 -96z" fill="#f08a6c"/>
+      <path d="M40 112 h220 q-2 18 -8 34 q-96 10 -204 0 q-6 -16 -8 -34z" fill="#fff" opacity=".18"/>
+      <ellipse cx="150" cy="112" rx="110" ry="20" fill="#ffe8b8"/>
+      <ellipse cx="150" cy="114" rx="96" ry="14" fill="#ffd36b"/>
+      <circle cx="122" cy="112" r="6" fill="#5fae7a"/><circle cx="168" cy="116" r="5" fill="#f08a6c"/><circle cx="146" cy="108" r="4" fill="#fff" opacity=".7"/>
+      <path d="M190 170 q8 -2 10 6" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/>
+      <g transform="rotate(-28 230 90)"><rect x="222" y="40" width="14" height="86" rx="7" fill="#ffd36b"/><ellipse cx="229" cy="130" rx="20" ry="26" fill="#ffd36b"/><ellipse cx="229" cy="128" rx="13" ry="18" fill="#fff" opacity=".35"/></g>
+      <circle cx="112" cy="160" r="5" fill="#3b2a24"/><circle cx="188" cy="160" r="5" fill="#3b2a24"/><path d="M140 170 q10 10 20 0" stroke="#3b2a24" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <ellipse cx="100" cy="174" rx="10" ry="6" fill="#ff6f7d" opacity=".5"/><ellipse cx="200" cy="174" rx="10" ry="6" fill="#ff6f7d" opacity=".5"/>
+    </svg>
+  </div>
+</header>
+<nav class="tabs" aria-label="메뉴"><a href="#home">홈</a><a href="#food">재료</a><a href="#recipe">레시피</a><a href="#log">기록</a></nav>
+<main class="wrap" id="main"></main>
+
+<div class="dlg" id="dlg" hidden><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const STAGES=[
+ {k:"초기",from:4,to:6,tex:"10배죽 → 8배죽, 곱게 갈아 체에 거른 미음",meal:"하루 1회",amt:"한두 숟가락에서 시작해 30~80g",tip:["쌀미음으로 시작해 하루 한 가지씩 새 재료를 더해요","새 재료는 2~3일 같은 것을 먹이며 반응을 살펴요","생후 6개월 무렵부터는 철분을 위해 소고기를 자주 넣어요","오전에 먹여야 반응이 생겨도 낮에 병원에 갈 수 있어요"]},
+ {k:"중기",from:7,to:8,tex:"6배죽 → 5배죽, 혀로 으깰 수 있는 두부 정도",meal:"하루 2회",amt:"1회 70~120g",tip:["입자를 조금씩 키워 씹는 연습을 시작해요","소고기·닭고기·흰살생선 같은 단백질을 매일 한 가지씩","먹여 본 재료끼리 두세 가지 섞어도 돼요"]},
+ {k:"후기",from:9,to:11,tex:"4배죽 → 3배죽(무른밥), 잇몸으로 으깰 수 있는 바나나 정도",meal:"하루 3회",amt:"1회 120~150g",tip:["손으로 집어 먹는 핑거푸드를 시작해요","가족 식사 시간에 함께 앉혀 먹는 분위기를 만들어요","컵으로 물 마시기를 연습해요"]},
+ {k:"완료기",from:12,to:15,tex:"진밥 → 무른밥, 어른 밥보다 무르고 작게",meal:"하루 3회 + 간식 1~2회",amt:"1회 150~180g",tip:["간은 아주 싱겁게, 어른 음식을 덜어 먹일 땐 간하기 전에 덜어요","생우유는 돌 이후 음료로 줄 수 있어요","통견과·통포도·떡처럼 목에 걸리기 쉬운 음식은 계속 조심해요"]}
+];
+const G={grain:"곡류",veg:"채소",fruit:"과일",meat:"고기·생선",egg:"달걀·유제품",etc:"기타"};
+// [키, 이름, 분류, 시작 월령, 손질, 주의, 알레르기 주의]
+const FOOD=[
+ ["rice","쌀",  "grain",4,"불려서 곱게 갈아 미음으로. 처음엔 쌀가루를 써도 편해요","",0],
+ ["chap","찹쌀","grain",6,"쌀과 섞어 조금씩","소화가 더딜 수 있어 쌀 다음에",0],
+ ["oat","오트밀","grain",6,"곱게 갈아 쌀 대신 일부를","",0],
+ ["barley","보리","grain",7,"충분히 불려 곱게","",0],
+ ["wheat","밀(국수·빵)","grain",7,"아기 국수를 잘게 잘라 푹 삶아요","밀은 알레르기 주의 식품. 늦추지 말고 소량부터",1],
+ ["potato","감자","grain",6,"쪄서 으깨요","싹·초록 부분은 반드시 도려내요",0],
+ ["sweetp","고구마","grain",6,"쪄서 껍질 벗겨 으깨요","",0],
+ ["corn","옥수수","grain",9,"껍질을 걸러 곱게","통알갱이는 목에 걸릴 수 있어요",0],
+ ["zucchini","애호박","veg",6,"껍질·씨를 빼고 쪄서 갈아요","",0],
+ ["broc","브로콜리","veg",6,"꽃 부분만 데쳐서 곱게","",0],
+ ["pumpkin","단호박","veg",6,"쪄서 껍질 벗겨 으깨요","",0],
+ ["cabbage","양배추","veg",6,"잎 부분만 푹 데쳐 갈아요","",0],
+ ["bokchoy","청경채","veg",6,"잎만 데쳐 곱게","",0],
+ ["cauli","콜리플라워","veg",6,"꽃 부분만 데쳐요","",0],
+ ["carrot","당근","veg",7,"푹 쪄서 갈아요","질산염 때문에 초기에는 많이 쓰지 않아요",0],
+ ["napa","배추","veg",7,"속잎을 데쳐 잘게","",0],
+ ["radish","무","veg",7,"푹 익혀 잘게","",0],
+ ["onion","양파","veg",7,"푹 익혀 단맛이 나게","",0],
+ ["eggplant","가지","veg",7,"껍질 벗겨 쪄요","",0],
+ ["tomato","토마토","veg",7,"껍질·씨 빼고 익혀서","알레르기 주의 식품으로 지정돼 있어요. 소량부터",1],
+ ["paprika","파프리카","veg",7,"껍질 벗겨 익혀요","",0],
+ ["spinach","시금치","veg",8,"잎만 데쳐 물에 헹궈요","질산염 때문에 중기 이후, 데친 물은 버려요",0],
+ ["mush","표고버섯","veg",8,"기둥 떼고 잘게 다져 푹 익혀요","",0],
+ ["apple","사과","fruit",6,"껍질 벗겨 익혀서 퓨레로","",0],
+ ["pear","배","fruit",6,"익혀서 갈아요","",0],
+ ["banana","바나나","fruit",6,"잘 익은 것을 으깨요","",0],
+ ["avocado","아보카도","fruit",6,"잘 익은 것을 으깨요","",0],
+ ["plum","자두","fruit",7,"껍질 벗겨 익혀요","",0],
+ ["blue","블루베리","fruit",7,"으깨거나 반으로 잘라요","통째로는 목에 걸릴 수 있어요",0],
+ ["peach","복숭아","fruit",7,"껍질 벗겨 익혀요","알레르기 주의 식품. 소량부터",1],
+ ["straw","딸기","fruit",8,"꼭지 떼고 으깨요","입 주변 발진이 생길 수 있어 소량부터",0],
+ ["kiwi","키위","fruit",9,"씨째 으깨요","산도가 높아 입 주변이 빨개질 수 있어요",0],
+ ["tanger","귤","fruit",9,"속껍질 벗겨 과육만","",0],
+ ["beef","소고기","meat",6,"기름 없는 안심·홍두깨를 삶아 곱게 다져요","6개월 무렵부터 철분 보충에 중요해요",0],
+ ["chicken","닭고기","meat",7,"안심·가슴살을 삶아 잘게 찢어요","",1],
+ ["cod","흰살생선(대구)","meat",7,"뼈를 꼼꼼히 발라 쪄요","생선은 알레르기 주의 식품. 소량부터",1],
+ ["tofu","두부","meat",7,"데쳐서 으깨요","콩은 알레르기 주의 식품",1],
+ ["salmon","연어","meat",8,"뼈 발라 완전히 익혀요","",1],
+ ["pork","돼지고기","meat",9,"기름 뺀 안심을 완전히 익혀요","",1],
+ ["shrimp","새우","meat",10,"완전히 익혀 잘게","갑각류는 알레르기 주의. 처음엔 아주 조금",1],
+ ["yolk","달걀노른자","egg",6,"완숙으로 삶아 노른자를 으깨요","반드시 완전히 익혀요",1],
+ ["egg","달걀(흰자 포함)","egg",7,"완전히 익힌 달걀찜·스크램블","달걀은 알레르기 주의 식품이지만 늦추지 않는 게 요즘 권고예요",1],
+ ["yogurt","플레인 요구르트","egg",7,"무가당 플레인만","우유 단백질 알레르기 주의",1],
+ ["cheese","아기 치즈","egg",9,"나트륨 적은 아기용으로 조금","",1],
+ ["milk","생우유(음료)","egg",12,"돌 이후 컵으로","돌 전에는 음료로 주지 않아요. 요리에 소량은 괜찮아요",1],
+ ["peanut","땅콩(버터·가루)","etc",7,"땅콩버터를 물·미음에 묽게 풀어서","통땅콩은 질식 위험. 습진이 심한 아기는 먼저 진료",1],
+ ["sesame","참깨","etc",8,"곱게 갈아 조금","알레르기 주의 식품",1],
+ ["laver","무염 김","etc",9,"구워 잘게 부숴요","조미김은 짜서 피해요",0],
+ ["honey","꿀","etc",12,"돌 이후에만","돌 전에는 영아 보툴리누스증 위험으로 절대 금지",0]
+];
+const FM=Object.fromEntries(FOOD.map(f=>[f[0],{k:f[0],n:f[1],g:f[2],m:f[3],prep:f[4],warn:f[5],al:f[6]}]));
+// [이름, 단계(0~3), 재료키들, 분량, 만드는 법]
+const REC=[
+ ["쌀미음(10배죽)",0,["rice"],"쌀가루 10g, 물 100ml",["쌀가루를 찬물에 풀어요","약불에서 저으며 5분 끓여요","체에 한 번 걸러 식혀요"]],
+ ["찹쌀미음",0,["rice","chap"],"쌀가루 7g, 찹쌀가루 3g, 물 100ml",["가루를 찬물에 고루 풀어요","약불에서 저으며 5~6분 끓여요","체에 걸러요"]],
+ ["애호박미음",0,["rice","zucchini"],"쌀가루 10g, 애호박 10g, 물 110ml",["애호박 껍질·씨를 빼고 쪄서 갈아요","쌀가루 물에 넣어 약불에 끓여요","체에 걸러요"]],
+ ["감자미음",0,["rice","potato"],"쌀가루 8g, 감자 10g, 물 110ml",["감자를 쪄서 곱게 으깨요","쌀가루 물과 함께 약불에 끓여요","체에 걸러요"]],
+ ["고구마미음",0,["rice","sweetp"],"쌀가루 8g, 고구마 10g, 물 110ml",["고구마를 쪄서 으깨요","쌀가루 물과 함께 끓여요","체에 걸러요"]],
+ ["단호박미음",0,["rice","pumpkin"],"쌀가루 8g, 단호박 10g, 물 110ml",["단호박을 쪄서 껍질 벗겨 으깨요","쌀가루 물과 함께 끓여요","체에 걸러요"]],
+ ["브로콜리미음",0,["rice","broc"],"쌀가루 10g, 브로콜리 꽃 8g, 물 110ml",["브로콜리 꽃만 데쳐 곱게 갈아요","쌀가루 물과 함께 끓여요","체에 걸러요"]],
+ ["양배추미음",0,["rice","cabbage"],"쌀가루 10g, 양배추 잎 10g, 물 110ml",["잎만 푹 데쳐 갈아요","쌀가루 물과 함께 끓여요","체에 걸러요"]],
+ ["청경채미음",0,["rice","bokchoy"],"쌀가루 10g, 청경채 잎 8g, 물 110ml",["잎만 데쳐 갈아요","쌀가루 물과 함께 끓여요","체에 걸러요"]],
+ ["소고기미음",0,["rice","beef"],"쌀가루 10g, 소고기 안심 10g, 물 120ml",["소고기 핏물을 빼고 삶아 곱게 갈아요","고기 삶은 물과 쌀가루를 함께 끓여요","체에 걸러요"]],
+ ["사과퓨레",0,["apple"],"사과 1/4개",["껍질·씨를 빼고 쪄요","곱게 갈아 식혀요"]],
+ ["배퓨레",0,["pear"],"배 1/6개",["껍질·씨를 빼고 쪄요","곱게 갈아요"]],
+ ["바나나퓨레",0,["banana"],"바나나 1/3개",["잘 익은 바나나를 포크로 곱게 으깨요","되면 분유나 모유를 조금 섞어요"]],
+ ["달걀노른자미음",0,["rice","yolk"],"쌀가루 10g, 완숙 노른자 1/4개, 물 100ml",["달걀을 12분 이상 완숙으로 삶아요","노른자를 체에 내려요","끓인 미음에 섞어요"]],
+ ["소고기애호박죽",1,["rice","beef","zucchini"],"불린 쌀 20g, 소고기 15g, 애호박 15g, 물 120ml",["재료를 3mm 정도로 다져요","불린 쌀과 물을 끓이다 재료를 넣어요","약불에서 쌀이 퍼질 때까지 저어요"]],
+ ["소고기브로콜리죽",1,["rice","beef","broc"],"불린 쌀 20g, 소고기 15g, 브로콜리 10g, 물 120ml",["브로콜리 꽃을 데쳐 다져요","소고기를 다져 쌀과 함께 끓여요","브로콜리를 넣고 한 번 더 끓여요"]],
+ ["닭고기당근죽",1,["rice","chicken","carrot"],"불린 쌀 20g, 닭안심 15g, 당근 10g, 물 120ml",["닭안심을 삶아 잘게 찢어요","당근을 쪄서 다져요","쌀과 함께 퍼지도록 끓여요"]],
+ ["두부애호박죽",1,["rice","tofu","zucchini"],"불린 쌀 20g, 두부 15g, 애호박 15g, 물 120ml",["두부를 데쳐 으깨요","애호박을 다져요","쌀과 함께 끓여요"]],
+ ["대구살감자죽",1,["rice","cod","potato"],"불린 쌀 20g, 대구살 15g, 감자 15g, 물 120ml",["대구살을 쪄서 뼈를 꼼꼼히 발라요","감자를 다져요","쌀과 함께 끓이다 대구살을 넣어요"]],
+ ["소고기배추죽",1,["rice","beef","napa"],"불린 쌀 20g, 소고기 15g, 배추 속잎 15g, 물 120ml",["배추 속잎을 데쳐 다져요","소고기와 쌀을 먼저 끓여요","배추를 넣고 푹 끓여요"]],
+ ["단호박오트밀죽",1,["oat","pumpkin"],"오트밀 15g, 단호박 20g, 물 100ml",["오트밀을 물에 10분 불려요","단호박을 쪄서 으깨요","함께 약불에 끓여요"]],
+ ["달걀채소죽",1,["rice","egg","carrot","zucchini"],"불린 쌀 20g, 달걀 1/3개, 당근·애호박 10g씩, 물 120ml",["채소를 다져 쌀과 함께 끓여요","풀어 둔 달걀을 넣고 완전히 익을 때까지 저어요"]],
+ ["소고기무진밥",2,["rice","beef","radish"],"밥 50g, 소고기 20g, 무 20g, 물 80ml",["무와 소고기를 5mm로 다져요","밥과 물을 넣고 무르게 끓여요"]],
+ ["연어브로콜리진밥",2,["rice","salmon","broc"],"밥 50g, 연어 20g, 브로콜리 15g, 물 80ml",["연어를 쪄서 뼈를 발라 으깨요","브로콜리를 데쳐 다져요","밥과 함께 끓여요"]],
+ ["닭고기단호박진밥",2,["rice","chicken","pumpkin"],"밥 50g, 닭안심 20g, 단호박 20g, 물 80ml",["닭안심을 삶아 잘게 찢어요","단호박을 쪄서 깍둑 썰어요","밥과 함께 끓여요"]],
+ ["두부채소스틱",2,["tofu","carrot","broc","rice"],"두부 50g, 당근·브로콜리 10g씩, 쌀가루 1큰술",["채소를 데쳐 곱게 다져요","으깬 두부·쌀가루와 섞어 막대 모양으로 빚어요","기름 없이 팬에 굴려 익혀요"]],
+ ["바나나오트밀팬케이크",2,["banana","oat","egg"],"바나나 1/2개, 오트밀 20g, 달걀 1/2개",["모두 섞어 반죽해요","약불 팬에 한 숟가락씩 올려 앞뒤로 완전히 익혀요","손으로 집기 좋게 잘라요"]],
+ ["고구마볼",2,["sweetp","yogurt"],"고구마 60g, 플레인 요구르트 1큰술",["고구마를 쪄서 으깨요","요구르트와 섞어 작게 굴려요"]],
+ ["소고기채소볶음밥",3,["rice","beef","carrot","onion","zucchini"],"진밥 80g, 소고기 25g, 당근·양파·애호박 10g씩",["재료를 잘게 다져요","물을 조금 넣고 볶듯이 익혀요","진밥을 넣고 고루 섞어요(간 없이)"]],
+ ["닭고기채소덮밥",3,["rice","chicken","potato","carrot","onion"],"진밥 80g, 닭안심 25g, 감자·당근·양파 15g씩, 물 80ml",["재료를 깍둑 썰어 물에 푹 익혀요","전분물 없이 감자로 걸쭉하게 졸여요","진밥 위에 얹어요"]],
+ ["부드러운 달걀찜",3,["egg"],"달걀 1개, 물 80ml",["달걀과 물을 풀어 체에 걸러요","약불에서 뚜껑 덮어 10분 완전히 익혀요"]],
+ ["아기 주먹밥",3,["rice","beef","laver"],"진밥 60g, 소고기 15g, 무염 김 조금",["소고기를 익혀 다져요","진밥과 섞어 한입 크기로 뭉쳐요","부순 김을 굴려 묻혀요"]]
+];
+const RX={ok:["괜찮아요","ok"],warn:["조금 이상해요","warn"],bad:["반응 있어요","bad"]};
+let S={baby:{name:"",birth:""},log:{}};
+try{const v=JSON.parse(localStorage.getItem("omul")||"null");if(v&&v.log)S=v}catch(e){}
+const save=()=>{try{localStorage.setItem("omul",JSON.stringify(S))}catch(e){}};
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),1800)};
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function ageM(){if(!S.baby.birth)return null;const b=new Date(S.baby.birth+"T00:00:00"),n=new Date();let m=(n.getFullYear()-b.getFullYear())*12+n.getMonth()-b.getMonth();if(n.getDate()<b.getDate())m--;const ref=new Date(b);ref.setMonth(b.getMonth()+m);const d=Math.floor((n-ref)/864e5);return{m:Math.max(0,m),d:Math.max(0,d),days:Math.floor((n-b)/864e5)}}
+function stageIdx(m){if(m==null)return 0;if(m<7)return 0;if(m<9)return 1;if(m<12)return 2;return 3}
+function status(k){const L=S.log[k];if(!L||!L.length)return "";if(L.some(x=>x.r==="bad"))return "bad";const days=new Set(L.map(x=>x.d)).size;return days>=3&&L.every(x=>x.r!=="warn")?"ok":"test"}
+const stTxt={ok:"통과",test:"테스트 중",bad:"반응 있음","":"아직"};
+
+function hero(){const a=ageM(),i=stageIdx(a&&a.m),B=$("baby");
+  B.innerHTML=a?`<div class="nm jua">${esc(S.baby.name||"우리 아기")}</div><div class="age">생후 ${a.m}개월 ${a.d}일 · ${a.days}일째</div><div class="stg">${a.m<4?"이유식 준비 중":STAGES[i].k+" 이유식"}</div><div><button class="edit" data-act="baby">아기 정보 바꾸기</button></div>`
+  :`<div class="nm jua">아기 정보를 넣어 주세요</div><div class="age">생년월일을 넣으면 지금 단계와 먹일 수 있는 재료를 알려 드려요</div><div style="margin-top:10px"><button class="btn" data-act="baby">아기 등록하기</button></div>`;
+  [...$("meter").children].forEach((d,j)=>d.className=!a||a.m<4?"":j<i?"done":j===i?"on":"")}
+
+function home(){const a=ageM(),i=stageIdx(a&&a.m),st=STAGES[i];
+  const okN=FOOD.filter(f=>status(f[0])==="ok").length,test=FOOD.filter(f=>status(f[0])==="test");
+  const next=FOOD.filter(f=>a&&f[3]<=Math.max(a.m,6)&&!status(f[0])).slice(0,4);
+  return `${a&&a.m<4?`<section class="card"><h2>아직은 모유·분유만 먹어요</h2><p>이유식은 보통 생후 4~6개월 사이, 아기가 준비 신호를 보일 때 시작해요.</p><ul class="tips"><li>목을 잘 가누고 받쳐 주면 앉을 수 있어요</li><li>어른이 먹는 걸 보며 입을 오물거리고 관심을 보여요</li><li>숟가락을 혀로 밀어내지 않아요</li></ul></section>`:""}
+<section class="card"><h2>${st.k} 이유식 <span class="note">${st.from}~${st.to}개월 무렵</span></h2>
+<div class="kv"><div><b>${st.meal}</b><span>먹이는 횟수</span></div><div><b>${st.amt}</b><span>한 번에 먹는 양</span></div></div>
+<h3>농도</h3><p style="margin:0">${st.tex}</p><h3>이 시기 포인트</h3><ul class="tips">${st.tip.map(t=>`<li>${t}</li>`).join("")}</ul></section>
+<section class="card"><h2>재료 진행 상황</h2><div class="kv"><div><b>${okN}가지</b><span>통과한 재료</span></div><div><b>${test.length}가지</b><span>지금 테스트 중</span></div></div>
+${test.length?`<p class="note">테스트 중: ${test.map(f=>esc(f[1])).join(", ")} — 같은 재료를 2~3일 먹여 보고 괜찮으면 통과로 바뀌어요.</p>`:""}
+${next.length?`<h3>다음에 시도해 볼 재료</h3><div class="row">${next.map(f=>`<button class="chip" data-ing="${f[0]}">${esc(f[1])}</button>`).join("")}</div>`:""}</section>
+<section class="card safe"><h2>꼭 지켜요</h2><ul class="tips"><li><b>꿀은 돌 전에 절대 안 돼요</b> (영아 보툴리누스증 위험)</li><li>소금·설탕·간장으로 간하지 않아요</li><li>생우유는 돌 이후 음료로, 그 전엔 요리에 소량만</li><li>통견과·통포도·방울토마토 통째·떡은 목에 걸릴 수 있어요</li><li>달걀·밀·생선 같은 알레르기 주의 재료도 일부러 늦추지 말고, 완전히 익혀 한 가지씩 소량부터 (습진이 심한 아기는 먼저 진료)</li><li>입술이 붓거나, 숨쉬기 힘들어하거나, 온몸에 두드러기가 나면 바로 병원에 가요</li></ul></section>
+<p class="note">일반적인 육아 정보예요. 시작 시기와 양은 아기마다 달라서, 영유아 검진 때 소아청소년과 선생님과 상의해 주세요.</p>`}
+
+let FQ="",FG="all",FS="all";
+function food(){const a=ageM(),m=a?a.m:99;
+  const L=FOOD.filter(f=>(FG==="all"||f[2]===FG)&&(!FQ||f[1].includes(FQ))&&(FS==="all"||(FS==="now"&&f[3]<=Math.max(m,6))||(FS==="al"&&f[6])||(FS===status(f[0])&&FS!=="")));
+  return `<div class="bar"><input class="srch" id="fq" placeholder="재료 검색 (예: 소고기)" value="${esc(FQ)}" aria-label="재료 검색"></div>
+<div class="row">${[["all","전체"],...Object.entries(G)].map(([k,v])=>`<button class="chip" data-fg="${k}" aria-pressed="${FG===k}">${v}</button>`).join("")}</div>
+<div class="row">${[["all","모두"],["now","지금 먹일 수 있는"],["ok","통과"],["test","테스트 중"],["bad","반응 있음"],["al","알레르기 주의"]].map(([k,v])=>`<button class="chip" data-fs="${k}" aria-pressed="${FS===k}">${v}</button>`).join("")}</div>
+<div class="legend"><span><i style="background:var(--leaf)"></i>통과</span><span><i style="background:var(--but)"></i>테스트 중</span><span><i style="background:var(--bad)"></i>반응 있음</span><span><i style="background:var(--line)"></i>아직</span></div>
+${L.length?`<div class="grid">${L.map(f=>{const s=status(f[0]),late=a&&f[3]>Math.max(m,6);return `<button class="ing ${s}${late?" late":""}" data-ing="${f[0]}"><span class="dot"></span><b>${esc(f[1])}</b><small>${f[3]}개월부터 · ${stTxt[s]}</small><div>${f[6]?`<span class="tag al">알레르기 주의</span>`:""}${f[0]==="honey"?`<span class="tag no">돌 전 금지</span>`:""}</div></button>`}).join("")}</div>`:`<div class="empty">조건에 맞는 재료가 없어요</div>`}
+<p class="note">시작 월령은 흔히 쓰는 기준이에요. 아기 상태에 맞춰 조절해 주세요.</p>`}
+
+let RS="cur",RONLY=false;
+function recipe(){const a=ageM(),cur=stageIdx(a&&a.m);
+  const L=REC.filter(r=>(RS==="all"||(RS==="cur"?r[1]===cur:r[1]===+RS))).map(r=>({r,miss:r[2].filter(k=>status(k)!=="ok"),bad:r[2].some(k=>status(k)==="bad")})).filter(x=>!RONLY||!x.miss.length);
+  return `<div class="row">${[["cur","지금 단계"],["0","초기"],["1","중기"],["2","후기"],["3","완료기"],["all","전체"]].map(([k,v])=>`<button class="chip" data-rs="${k}" aria-pressed="${RS===k}">${v}</button>`).join("")}</div>
+<div class="row"><button class="chip" data-ronly="1" aria-pressed="${RONLY}">통과한 재료로만 만들 수 있는 것</button></div>
+${L.length?L.map(({r,miss,bad})=>`<details class="rec"><summary><b>${esc(r[0])}</b><span class="st">${STAGES[r[1]].k}</span></summary>
+<div class="row">${r[2].map(k=>{const s=status(k);return `<span class="tag" style="${s==="ok"?"border-color:var(--leaf)":s==="bad"?"border-color:var(--bad)":""}">${esc(FM[k].n)}</span>`}).join("")}</div>
+${bad?`<div class="miss" style="color:var(--bad)">반응이 있었던 재료가 들어 있어요. 빼거나 다른 재료로 바꿔 주세요.</div>`:miss.length?`<div class="miss">아직 테스트 안 된 재료: ${miss.map(k=>esc(FM[k].n)).join(", ")} — 한 가지씩 먼저 먹여 보세요.</div>`:""}
+<div class="amt"><b>분량</b> ${esc(r[3])}</div><ol>${r[4].map(s=>`<li>${esc(s)}</li>`).join("")}</ol></details>`).join(""):`<div class="empty">${RONLY?"통과한 재료가 더 쌓이면 여기에 레시피가 나타나요":"레시피가 없어요"}</div>`}
+<p class="note">분량은 1회 기준 예시예요. 간은 하지 않아요.</p>`}
+
+function logv(){const all=[];Object.entries(S.log).forEach(([k,L])=>L.forEach((x,i)=>all.push({k,i,...x})));all.sort((a,b)=>b.d.localeCompare(a.d)||(b.t||0)-(a.t||0));
+  const bad=Object.keys(S.log).filter(k=>status(k)==="bad");
+  return `${bad.length?`<section class="card" style="border-color:var(--bad)"><h2>반응이 있었던 재료</h2><div class="row">${bad.map(k=>`<button class="chip" data-ing="${k}">${esc(FM[k].n)}</button>`).join("")}</div><p class="note">반응이 있었던 재료는 다시 먹이기 전에 소아청소년과와 상의해 주세요.</p></section>`:""}
+<section class="card"><h2>먹인 기록</h2>${all.length?`<ul class="tl">${all.map(x=>`<li><span class="d">${x.d.slice(5).replace("-","/")}</span><span><b>${esc(FM[x.k]?FM[x.k].n:x.k)}</b><span class="r ${RX[x.r][1]}">${RX[x.r][0]}</span>${x.n?`<br><span class="note" style="margin:0">${esc(x.n)}</span>`:""}</span></li>`).join("")}</ul>`:`<div class="empty">아직 기록이 없어요.<br>재료 탭에서 재료를 누르고 “먹여 봤어요”를 눌러 주세요.</div>`}</section>
+<section class="card"><h2>기록 옮기기</h2><p class="note" style="margin-top:0">기록은 이 폰에만 저장돼요. 다른 폰으로 옮길 땐 아래 글자를 복사해 붙여 넣어요.</p><div class="row"><button class="btn ghost" data-act="copy">기록 복사</button><button class="btn ghost" data-act="paste">기록 붙여넣기</button></div></section>`}
+
+const V={home,food,recipe,log:logv};
+function route(){const h=(location.hash||"#home").slice(1),v=V[h]?h:"home";document.querySelectorAll(".tabs a").forEach(a=>{if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  hero();$("main").innerHTML=V[v]();const q=$("fq");if(q){q.oninput=()=>{FQ=q.value.trim();const p=q.selectionStart;$("main").innerHTML=food();const n=$("fq");n.focus();n.setSelectionRange(p,p);n.oninput=q.oninput}}}
+function open(html){$("sheet").innerHTML=html;$("dlg").hidden=false;const f=$("sheet").querySelector("input,button");if(f)f.focus()}
+function close(){$("dlg").hidden=true}
+function babyForm(){open(`<h2>아기 정보</h2><label class="field">이름(태명도 좋아요)<input id="bn" value="${esc(S.baby.name)}" maxlength="12" placeholder="예: 콩이"></label><label class="field">생년월일<input id="bb" type="date" value="${esc(S.baby.birth)}" max="${today()}"></label><div class="row" style="margin-top:16px"><button class="btn" data-act="bsave">저장</button><button class="btn ghost" data-act="close">닫기</button></div>`)}
+function ingSheet(k){const f=FM[k],L=S.log[k]||[],s=status(k);let pick="ok";
+  open(`<h2>${esc(f.n)}</h2><div class="row"><span class="tag">${G[f.g]}</span><span class="tag">${f.m}개월부터</span>${f.al?`<span class="tag al">알레르기 주의</span>`:""}<span class="tag">${stTxt[s]}</span></div>
+<h3 class="jua" style="margin-top:14px">손질</h3><p style="margin:2px 0">${esc(f.prep)}</p>${f.warn?`<h3 class="jua" style="margin-top:10px">주의</h3><p style="margin:2px 0">${esc(f.warn)}</p>`:""}
+${k==="honey"?`<p class="note" style="color:var(--bad)">돌 전 아기에게는 기록하지 말고 먹이지 마세요.</p>`:`<h3 class="jua" style="margin-top:16px">오늘 먹여 봤어요</h3><div class="rx">${Object.entries(RX).map(([r,v])=>`<button data-rx="${r}" aria-pressed="${r==="ok"}">${v[0]}</button>`).join("")}</div>
+<label class="field">메모 (선택)<input id="rn" maxlength="60" placeholder="예: 입 주변 살짝 빨개짐, 30분 뒤 사라짐"></label>
+<div class="row" style="margin-top:14px"><button class="btn" data-act="logadd" data-k="${k}">기록하기</button><button class="btn ghost" data-act="close">닫기</button></div>`}
+${L.length?`<h3 class="jua" style="margin-top:18px">이 재료 기록 (${new Set(L.map(x=>x.d)).size}일)</h3><ul class="tl">${L.slice().reverse().map((x,j)=>`<li><span class="d">${x.d.slice(5).replace("-","/")}</span><span><span class="r ${RX[x.r][1]}">${RX[x.r][0]}</span> ${esc(x.n||"")} <button class="edit" data-act="logdel" data-k="${k}" data-i="${L.length-1-j}">지우기</button></span></li>`).join("")}</ul>`:""}`);
+  $("sheet").dataset.pick="ok"}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-act],[data-ing],[data-fg],[data-fs],[data-rs],[data-ronly],[data-rx]");if(!t){if(e.target===$("dlg"))close();return}
+  if(t.dataset.ing){ingSheet(t.dataset.ing);return}
+  if(t.dataset.fg){FG=t.dataset.fg;route();return}if(t.dataset.fs){FS=t.dataset.fs;route();return}
+  if(t.dataset.rs){RS=t.dataset.rs;route();return}if(t.dataset.ronly){RONLY=!RONLY;route();return}
+  if(t.dataset.rx){$("sheet").querySelectorAll("[data-rx]").forEach(b=>b.setAttribute("aria-pressed",b===t));$("sheet").dataset.pick=t.dataset.rx;return}
+  const a=t.dataset.act;
+  if(a==="baby")babyForm();else if(a==="close")close();
+  else if(a==="bsave"){S.baby={name:$("bn").value.trim(),birth:$("bb").value};save();close();route();toast("저장했어요")}
+  else if(a==="logadd"){const k=t.dataset.k,r=$("sheet").dataset.pick||"ok";(S.log[k]=S.log[k]||[]).push({d:today(),r,n:$("rn").value.trim(),t:Date.now()});save();close();route();toast(r==="bad"?"기록했어요. 증상이 계속되면 병원에 가 보세요":"기록했어요")}
+  else if(a==="logdel"){const k=t.dataset.k;S.log[k].splice(+t.dataset.i,1);if(!S.log[k].length)delete S.log[k];save();ingSheet(k);route()}
+  else if(a==="copy"){const s=JSON.stringify(S);(navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(()=>toast("복사했어요. 다른 폰에서 붙여넣기 하세요"),()=>open(`<h2>기록 복사</h2><p class="note">아래 글자를 길게 눌러 전부 복사하세요.</p><textarea class="srch" style="width:100%;min-height:160px">${esc(s)}</textarea><div class="row"><button class="btn ghost" data-act="close">닫기</button></div>`))}
+  else if(a==="paste")open(`<h2>기록 붙여넣기</h2><p class="note">다른 폰에서 복사한 글자를 붙여 넣으면 지금 기록을 바꿔요.</p><textarea id="pt" class="srch" style="width:100%;min-height:160px"></textarea><div class="row"><button class="btn" data-act="pdo">가져오기</button><button class="btn ghost" data-act="close">닫기</button></div>`);
+  else if(a==="pdo"){try{const v=JSON.parse($("pt").value);if(!v||typeof v.log!=="object")throw 0;S={baby:v.baby||{name:"",birth:""},log:v.log};save();close();route();toast("가져왔어요")}catch(x){toast("글자가 올바르지 않아요")}}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("dlg").hidden)close()});
+addEventListener("hashchange",route);route();
+if(location.protocol==="https:"&&"serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+{let dp=null;const b=$("inst"),sa=matchMedia("(display-mode: standalone)").matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;if(!sa)b.hidden=false});
+ if(ios&&!sa&&location.protocol==="https:")b.hidden=false;
+ b.onclick=async()=>{if(dp){dp.prompt();await dp.userChoice;dp=null;b.hidden=true;return}open(`<h2>홈 화면에 추가하기</h2><ol class="tips"><li>사파리 아래 공유 버튼(□↑)을 눌러요</li><li>홈 화면에 추가를 눌러요</li><li>오른쪽 위 추가를 누르면 끝!</li></ol><div class="row"><button class="btn ghost" data-act="close">닫기</button></div>`)}}
+}
+</script>
+</body>
+</html>
