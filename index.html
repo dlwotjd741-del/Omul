@@ -86,13 +86,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .tlist{list-style:none;padding:0;margin:10px 0 0}.tp{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:10px}.tph{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tp .tx{margin:6px 0;white-space:normal;word-break:break-word}.tim{display:flex;gap:6px;overflow-x:auto;margin:6px 0}.tim img{height:120px;border-radius:10px;cursor:pointer;flex:0 0 auto}.trx,.tact{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.trx button,.tact button{min-height:34px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:4px 10px;font-size:13.5px;cursor:pointer}.tact button{border:0;background:none;color:var(--mute);padding:4px 6px}.treps{list-style:none;padding:8px 0 0 12px;margin:8px 0 0;border-left:3px solid var(--line)}.treps li{padding:6px 0;font-size:14.5px}.treps .tact{display:inline-flex;margin:0 0 0 6px}.trw{display:flex;gap:6px;margin-top:8px}.trw .srch{min-height:42px}.trw .btn{min-height:42px;padding:6px 14px}.pvw{position:relative;flex:0 0 auto}.pvw img{height:80px;border-radius:10px}.pvw button{position:absolute;top:2px;right:2px;width:24px;height:24px;border-radius:50%;border:0;background:#0008;color:#fff;cursor:pointer}.tabs a{white-space:nowrap}
 .tp.flash,.treps li.flash{outline:3px solid var(--but);outline-offset:2px}
 #tpush[aria-pressed="true"]{background:var(--pri);color:#fff;border-color:var(--pri)}
+.brand{flex-wrap:wrap;row-gap:4px}.brand>*{white-space:nowrap;flex-shrink:0}
 </style>
 </head>
 <body>
 <header class="hero">
   <div class="hin">
     <div>
-      <div class="brand"><h1>오물오물</h1><span>이유식 수첩</span><button class="chip" id="inst" hidden style="margin-left:auto;min-height:34px;padding:4px 12px;background:var(--pri);color:#fff;border:0">앱 설치</button></div>
+      <div class="brand"><h1>오물오물</h1><span>이유식 수첩</span><button class="chip" id="fzb" aria-label="글자 크기" style="margin-left:auto;min-height:34px;padding:4px 12px;font-weight:700">가<small style="font-size:.7em">가</small></button><button class="chip" id="inst" hidden style="margin-left:6px;min-height:34px;padding:4px 12px;background:var(--pri);color:#fff;border:0">앱 설치</button></div>
       <div class="baby" id="baby"></div>
       <div class="meter" id="meter"><div></div><div></div><div></div><div></div></div>
       <div class="mlab"><span>초기</span><span>중기</span><span>후기</span><span>완료기</span></div>
@@ -368,6 +369,15 @@ if(PON&&pushSup()){navigator.serviceWorker.ready.then(r=>r.pushManager.getSubscr
 let TFOCUS=+(new URLSearchParams(location.search).get("t")||0);
 function tFocus(){if(!TFOCUS)return;const el=document.querySelector(`#tl [data-tid="${TFOCUS}"]`);if(!el)return;TFOCUS=0;setTimeout(()=>{el.scrollIntoView({block:"center",behavior:"smooth"});el.classList.add("flash");setTimeout(()=>el.classList.remove("flash"),2400)},150)}
 
+
+/* ===== 글자 크기 ===== */
+const FZ=[["작게",.9],["보통",1],["크게",1.12],["아주 크게",1.25]];
+function fzApply(v){document.body.style.zoom=v===1?"":v}
+try{fzApply(+localStorage.getItem("omfz")||1)}catch(e){}
+document.addEventListener("click",e=>{
+  if(e.target.closest("#fzb")){const cur=(()=>{try{return +localStorage.getItem("omfz")||1}catch(x){return 1}})();
+    open(`<h2>글자 크기</h2><div class="row">${FZ.map(([n,v])=>`<button class="chip" data-fz="${v}" aria-pressed="${v===cur}" style="font-size:${Math.round(15*v)}px">${n}</button>`).join("")}</div><p class="note">고른 크기는 이 폰에 저장돼요.</p><div class="row"><button class="btn ghost" data-act="close">닫기</button></div>`);return}
+  const z=e.target.closest("[data-fz]");if(z){const v=+z.dataset.fz;try{localStorage.setItem("omfz",v)}catch(x){}fzApply(v);document.querySelectorAll("[data-fz]").forEach(b=>b.setAttribute("aria-pressed",b===z))}});
 const V={home,food,recipe,talk,log:logv};
 function route(){const h=(location.hash||"#home").slice(1),v=V[h]?h:"home";document.querySelectorAll(".tabs a").forEach(a=>{if(a.getAttribute("href")==="#"+v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   hero();$("main").innerHTML=V[v]();const q=$("fq");if(q){q.oninput=()=>{FQ=q.value.trim();const p=q.selectionStart;$("main").innerHTML=food();const n=$("fq");n.focus();n.setSelectionRange(p,p);n.oninput=q.oninput}}}
